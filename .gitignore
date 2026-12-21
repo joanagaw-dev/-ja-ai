@@ -44,3 +44,6 @@ storage/
 coverage/
 playwright-report/
 test-results/
+
+# Keep example environment templates in nested application folders
+!**/.env.example
