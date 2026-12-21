@@ -1,17 +1,36 @@
 # Backend — ጃJa AI
 
-**Status:** MVP-003 API foundation scaffolded; live provider calls are not connected.
+**Status:** MVP-003.2 provider adapters and first-pass hybrid routing scaffolded. Live provider calls have not been verified with real credentials.
 
 ## Stack
 - Python 3.11+
-- FastAPI
-- Pydantic Settings
-- Pytest + HTTPX for automated tests
+- FastAPI + Pydantic Settings
+- HTTPX for provider HTTP requests
+- Pytest + HTTPX for tests
 
-## Structure
-- `app/core/` — environment-driven settings
-- `app/api/v1/` — versioned API routes
-- `tests/` — provider-independent API tests
+## Five supported providers
+- OpenAI GPT — OpenAI chat-completions API
+- Anthropic Claude — Messages API
+- Google Gemini — generateContent API
+- xAI Grok — OpenAI-compatible chat-completions API
+- DeepSeek — OpenAI-compatible chat-completions API
+
+## Endpoints
+- `GET /api/v1/health` — service health.
+- `GET /api/v1/models/providers` — provider credential status and routing capabilities; never returns secrets.
+- `POST /api/v1/chat` — provider chat request with automatic or manual provider selection.
+
+Example request:
+
+```json
+{
+  "provider": "auto",
+  "task_type": "coding",
+  "messages": [{"role": "user", "content": "Explain Python decorators."}]
+}
+```
+
+Set `provider` to `openai`, `anthropic`, `google`, `xai`, or `deepseek` for manual selection. Supported task types: `general`, `coding`, `reasoning`, and `creative`.
 
 ## Local setup
 From the repository root:
@@ -19,26 +38,23 @@ From the repository root:
 ```bash
 cd backend
 python -m venv .venv
-# macOS/Linux:
 source .venv/bin/activate
-# Windows PowerShell:
-# .venv\\Scripts\\Activate.ps1
 pip install -e ".[dev]"
 cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-OpenAPI docs are available at `http://localhost:8000/docs` in development.
+On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
-## Initial endpoints
-- `GET /api/v1/health` — basic service health.
-- `GET /api/v1/models/providers` — reports whether provider credentials are configured, without returning credential values.
-
-## Security notes
-- Provider keys are read only by backend settings and must never be sent to the frontend.
-- The provider status endpoint returns booleans only; it never returns secret values.
-- CORS allows only the configured web origin.
-- No live AI call, authentication, persistent storage, or agent execution is implemented in this phase.
+## Routing and safety
+- Automatic routing currently uses a transparent task-type preference order and selects only a provider with a configured key. It is a first-pass heuristic, not a benchmark-based intelligence router.
+- Manual provider selection is supported.
+- Multi-model collaboration is not implemented yet.
+- No automatic paid-provider fallback is attempted after an error; this avoids unexpected duplicate usage or charges.
+- API keys remain server-side. Never put real keys in GitHub, frontend code, chat prompts, or logs.
+- Provider error bodies are not returned to clients.
+- Request timeout is 45 seconds; request messages and output token limits are bounded.
+- Authentication, per-user rate limits, budget enforcement, persistent chat history, tool/function calling, streaming, and live provider verification remain future work.
 
 ## Tests
-Run `pytest` from this directory. Tests are designed not to require paid provider access.
+Run `pytest` from this directory. Tests cover provider status and routing selection without requiring paid API access. Tests have been authored but not yet executed in this environment.
