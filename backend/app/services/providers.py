@@ -114,7 +114,7 @@ async def generate(
                 payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(system_parts)}]}
             response = await client.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                params={"key": settings.google_ai_api_key or ""},
+                headers={"x-goog-api-key": settings.google_ai_api_key or ""},
                 json=payload,
             )
             response.raise_for_status()
