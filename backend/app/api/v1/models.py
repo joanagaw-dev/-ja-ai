@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.core.config import get_settings
+from app.services.providers import configured
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -11,8 +12,13 @@ async def provider_status() -> dict[str, object]:
     return {
         "routing_mode": "hybrid",
         "providers": [
-            {"id": provider, "configured": configured, "live_requests_enabled": False}
-            for provider, configured in settings.configured_providers.items()
+            {"id": provider, "configured": is_configured, "live_requests_enabled": is_configured}
+            for provider, is_configured in configured(settings).items()
         ],
-        "note": "Provider adapters and live model calls are not implemented yet.",
+        "capabilities": {
+            "automatic_routing": True,
+            "manual_selection": True,
+            "multi_model_collaboration": False,
+        },
+        "note": "Provider credentials are never returned. Live requests require valid server-side credentials.",
     }
