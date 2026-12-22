@@ -155,3 +155,44 @@ button{color:inherit;cursor:pointer}
   .ja-chat-message p{font-size:11pt!important;line-height:1.5!important;white-space:pre-wrap!important}
   .ja-chat-message b{font-size:9pt!important}
 }
+
+
+/* JA Robot animated companion — live state-reactive character */
+.ja-robot-stage{position:relative;isolation:isolate;width:190px;height:206px;margin:10px auto 4px;display:grid;place-items:center;perspective:800px}
+.ja-robot-aura{position:absolute;z-index:-2;width:145px;height:145px;border-radius:50%;background:radial-gradient(circle,#168bff42 0%,#168bff16 48%,transparent 72%);filter:blur(5px);animation:ja-bot-aura 4s ease-in-out infinite}
+.ja-robot-character{position:relative;z-index:2;width:180px;height:170px;overflow:visible;filter:drop-shadow(0 12px 14px #000b);transform-origin:50% 85%;animation:ja-bot-float 4s ease-in-out infinite}
+.ja-robot-orbit{position:absolute;z-index:1;width:172px;height:62px;border:1px solid #42baff66;border-radius:50%;transform:rotate(-23deg);pointer-events:none;animation:ja-bot-orbit 9s linear infinite}
+.ja-robot-orbit-two{width:188px;height:76px;border-color:#d6aa3155;transform:rotate(57deg);animation-duration:13s;animation-direction:reverse}
+.ja-robot-orbit i{position:absolute;left:13%;top:14%;width:7px;height:7px;border-radius:50%;background:#7de0ff;box-shadow:0 0 12px 4px #168bff}
+.ja-robot-orbit-two i{left:auto;right:12%;top:70%;background:#ffe18a;box-shadow:0 0 12px 4px #d6aa31}
+.ja-robot-stage-label{position:absolute;bottom:5px;left:0;right:0;text-align:center;color:#9fc9e7;font-size:8px;font-weight:800;letter-spacing:2px;text-shadow:0 0 10px #168bff88}
+.ja-robot-wave{position:absolute;right:4px;bottom:34px;display:flex;align-items:center;gap:3px;height:25px;opacity:.3}
+.ja-robot-wave i{width:3px;height:7px;border-radius:5px;background:#72d9ff;box-shadow:0 0 7px #168bff}
+.ja-robot-eye{transform-box:fill-box;transform-origin:center;animation:ja-bot-blink 5.5s infinite}
+.ja-robot-mouth{transform-box:fill-box;transform-origin:center;transition:d .12s ease}
+.ja-robot-stage.listening .ja-robot-aura{background:radial-gradient(circle,#ff294b55 0%,#ff294b18 48%,transparent 72%);animation-duration:1.6s}
+.ja-robot-stage.listening .ja-robot-eye{stroke:#ff9eaa;animation:ja-bot-listen-eye 1.2s ease-in-out infinite alternate}
+.ja-robot-stage.listening .ja-robot-wave{opacity:1}
+.ja-robot-stage.listening .ja-robot-wave i{animation:ja-bot-wave .75s ease-in-out infinite alternate}
+.ja-robot-stage.listening .ja-robot-wave i:nth-child(2n){animation-delay:.18s}
+.ja-robot-stage.speaking .ja-robot-aura{background:radial-gradient(circle,#e4b94355 0%,#e4b94318 48%,transparent 72%);animation-duration:.8s}
+.ja-robot-stage.speaking .ja-robot-mouth{animation:ja-bot-mouth .24s ease-in-out infinite alternate}
+.ja-robot-stage.speaking .ja-robot-wave{opacity:1}
+.ja-robot-stage.speaking .ja-robot-wave i{background:#ffe28a;animation:ja-bot-wave .28s ease-in-out infinite alternate}
+.ja-robot-stage.speaking .ja-robot-wave i:nth-child(2n){animation-delay:.1s}
+.ja-robot-stage.thinking .ja-robot-character{animation:ja-bot-think 1.8s ease-in-out infinite}
+.ja-robot-stage.thinking .ja-robot-orbit{animation-duration:2.5s;border-color:#e5c35a99}
+.ja-robot-stage.thinking .ja-robot-eye{stroke:#f7d878}
+.ja-robot-stage.connecting .ja-robot-aura{animation-duration:.65s}
+.ja-robot-stage.error .ja-robot-eye{stroke:#ff727b}
+.ja-robot-stage.error .ja-robot-aura{background:radial-gradient(circle,#ff294b44,transparent 70%)}
+@keyframes ja-bot-float{0%,100%{transform:translateY(0) rotateY(-3deg)}50%{transform:translateY(-7px) rotateY(3deg)}}
+@keyframes ja-bot-aura{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+@keyframes ja-bot-orbit{to{transform:rotate(337deg)}}
+@keyframes ja-bot-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes ja-bot-listen-eye{from{filter:drop-shadow(0 0 3px #ff526a)}to{filter:drop-shadow(0 0 9px #ff526a)}}
+@keyframes ja-bot-mouth{from{transform:scaleY(.65) scaleX(.9)}to{transform:scaleY(1.9) scaleX(1.08)}}
+@keyframes ja-bot-wave{from{height:5px}to{height:23px}}
+@keyframes ja-bot-think{0%,100%{transform:translateY(0) rotateZ(-1deg)}50%{transform:translateY(-5px) rotateZ(2deg)}}
+@media(max-width:650px){.ja-robot-stage{width:138px;height:147px;margin:5px auto 2px}.ja-robot-character{width:132px;height:125px}.ja-robot-orbit{width:132px;height:48px}.ja-robot-orbit-two{width:144px;height:58px}.ja-robot-stage-label{font-size:7px;bottom:1px}.ja-robot-wave{right:-1px;bottom:23px;height:19px}}
+@media(prefers-reduced-motion:reduce){.ja-robot-stage *,.ja-robot-stage{animation:none!important;transition:none!important}}
