@@ -57,4 +57,4 @@ On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 - Authentication, per-user rate limits, budget enforcement, persistent chat history, tool/function calling, streaming, and live provider verification remain future work.
 
 ## Tests
-Run `pytest` from this directory. Tests cover provider status and routing selection without requiring paid API access. Tests have been authored but not yet executed in this environment.
+Run `pytest` from this directory. Tests cover provider status, automatic/manual routing, health checks, secret-safe provider status, and the frontend-to-chat API contract without requiring paid API access. A GitHub Actions workflow runs `pytest -q` on pushes and pull requests to `feature/ja-robot-conversational-ai`; check the workflow result before treating the backend as validated.
