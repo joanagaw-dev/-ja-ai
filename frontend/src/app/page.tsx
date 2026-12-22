@@ -56,9 +56,10 @@ export default function Home() {
     setVoiceState("thinking");
     const base = process.env.NEXT_PUBLIC_JA_API_URL;
     if (!base) {
-      const note = "JA Robot interface is ready, but the secure AI backend is not connected. This message was not sent to an AI provider.";
+      const note = "JA Robot ዝግጁ ነው፣ ግን የAI Backend ገና አልተገናኘም። እባክህ Backend ከተገናኘ በኋላ ጥያቄህን እመልሳለሁ።";
       setMessages(previous => [...previous, { role: "assistant", content: note }]);
-      setVoiceNotice("Backend pending. NEXT_PUBLIC_JA_API_URL is not configured.");
+      setVoiceNotice("Backend pending. Your voice was recognized, but no AI provider received it.");
+      speak(note);
       setVoiceState("idle");
       return;
     }
@@ -71,8 +72,8 @@ export default function Home() {
       const data = await response.json();
       if (!data.content) throw new Error("Empty AI response");
       setMessages(previous => [...previous, { role: "assistant", content: data.content }]);
-      setVoiceNotice("Reply received from " + (data.provider || "JA AI") + ".");
-      speak(data.content);
+      setVoiceNotice("Reply received from " + (data.provider || "JA AI") + ". Listening again after the reply.");
+      speak(data.content, listen);
     } catch (error) {
       setMessages(previous => [...previous, { role: "assistant", content: "I could not connect to the JA AI backend. Please check its deployment and try again." }]);
       setVoiceNotice(error instanceof Error ? error.message : "Connection error");
@@ -110,8 +111,9 @@ export default function Home() {
   }
 
   function startRobot() {
-    setVoiceNotice("JA Robot is introducing itself. Microphone permission may be requested next.");
-    speak("ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ?", listen);
+    setVoiceNotice("JA Robot is introducing itself. After the greeting, it will ask for your command and listen.");
+    setMessages(previous => previous.length ? previous : [{ role: "assistant", content: "ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?" }]);
+    speak("ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?", listen);
   }
 
   function stopVoice() {
