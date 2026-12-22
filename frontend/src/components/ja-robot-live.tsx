@@ -204,12 +204,24 @@ export default function JaRobotLive() {
           onmessage: message => {
             const serverContent = message.serverContent;
             if (!serverContent) return;
-            if (serverContent.inputTranscription?.text) {
-              appendMessage("user", serverContent.inputTranscription.text);
-            }
-            if (serverContent.outputTranscription?.text) {
-              appendMessage("assistant", serverContent.outputTranscription.text);
-            }
+            // Gemini Live can emit interim input transcription while the user
+            // is speaking, followed by finalized input/output transcription.
+            // Read both interim and final events so text appears during the turn.
+            const liveContent = serverContent as typeof serverContent & {
+              interimInputTranscription?: { text?: string };
+              input_transcription?: { text?: string };
+              interim_input_transcription?: { text?: string };
+              output_transcription?: { text?: string };
+            };
+            const interimInput = liveContent.interimInputTranscription?.text
+              ?? liveContent.interim_input_transcription?.text;
+            const inputText = liveContent.inputTranscription?.text
+              ?? liveContent.input_transcription?.text;
+            const outputText = liveContent.outputTranscription?.text
+              ?? liveContent.output_transcription?.text;
+            if (interimInput) appendMessage("user", interimInput);
+            if (inputText) appendMessage("user", inputText);
+            if (outputText) appendMessage("assistant", outputText);
             const parts = serverContent.modelTurn?.parts ?? [];
             for (const part of parts) {
               if (part.inlineData?.data) void playPcm(part.inlineData.data, part.inlineData.mimeType);
