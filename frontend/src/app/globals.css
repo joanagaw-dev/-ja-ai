@@ -66,3 +66,19 @@ button{color:inherit;cursor:pointer}
 @media(max-width:850px){.ja-sidebar{width:235px;flex-basis:235px}.ja-brand-name{font-size:40px}.ja-nav-item{font-size:14px}.ja-globe-motion{right:4%;top:27%;width:32vw}.ja-composer{gap:10px}.ja-composer textarea{font-size:15px}}
 @media(max-width:650px){.ja-screen{height:100dvh}.ja-sidebar{position:fixed;left:-285px;top:0;bottom:0;width:270px;transition:left .25s}.ja-sidebar.open{left:0}.ja-close{display:grid;position:absolute;right:10px;top:10px;background:#111;color:#fff;border:1px solid #666;border-radius:50%;width:30px;height:30px;place-items:center;z-index:2}.ja-scrim{display:block;position:fixed;inset:0;z-index:7;background:#000b;border:0}.ja-main{width:100%;min-height:100dvh}.ja-topbar{right:12px;top:8px;height:54px;gap:9px}.ja-menu-toggle{display:grid;position:absolute;left:12px;top:13px;width:40px;height:40px;place-items:center;border:1px solid #d4ad3a;border-radius:50%;background:#080b10;color:#fff;z-index:3}.ja-top-icon,.ja-user-avatar{height:40px;width:40px}.ja-top-icon svg{width:21px}.ja-top-icon.bell i{width:17px;height:17px;font-size:10px}.ja-artwork{inset:0 0 96px;background-size:auto 82%;background-position:center 48%;}.ja-globe-motion{right:1%;top:34%;width:36vw;min-width:118px}.ja-composer-frame{left:8px;right:8px;bottom:9px;padding:4px;border-width:3px;border-radius:32px}.ja-composer{min-height:58px;padding:4px 7px;gap:7px;border-radius:27px}.ja-add{width:36px;height:36px;flex-basis:36px}.ja-add svg{width:22px}.ja-input-divider{height:32px}.ja-composer textarea{font-size:13px;min-height:32px;padding:6px 0}.ja-tool{width:30px;flex-basis:30px;height:36px}.ja-tool svg{width:21px}.ja-send{width:43px;height:43px;flex-basis:43px;border-width:2px}.ja-send svg{width:20px}.ja-sidebar-foot{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.ja-globe-motion,.ja-globe-motion:before,.ja-globe-motion:after{animation:none}}
+
+/* Intelligence command-center atmosphere and luminous live typing */
+.ja-main:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.17;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#70bfff 4px,transparent 5px);mix-blend-mode:screen;animation:ja-scan-drift 14s linear infinite}
+.ja-main:after{content:"";position:absolute;z-index:1;pointer-events:none;inset:9% 2% 19%;border:1px solid #38aaff20;clip-path:polygon(0 0,18% 0,20% 2%,80% 2%,82% 0,100% 0,100% 100%,82% 100%,80% 98%,20% 98%,18% 100%,0 100%);box-shadow:inset 0 0 36px #087cff12}
+@keyframes ja-scan-drift{from{background-position:0 -100px}to{background-position:0 100px}}
+.ja-composer-frame{transition:box-shadow .25s ease,border-color .25s ease}
+.ja-composer:focus-within{border-color:#58baff;box-shadow:0 0 9px #39aaffaa,inset 0 0 18px #087cff25}
+.ja-composer textarea{caret-color:#62c8ff;text-shadow:0 0 7px #d9f4ff88;transition:text-shadow .2s ease,color .2s ease}
+.ja-composer textarea:not(:placeholder-shown){color:#f3fbff;text-shadow:0 0 5px #e8f8ff,0 0 12px #28aaff,0 0 23px #087cff}
+.ja-composer textarea:focus::placeholder{color:#8ab9d7;text-shadow:0 0 7px #168bff88}
+.ja-composer:focus-within .ja-input-divider{background:#49baff;box-shadow:0 0 9px #168bff}
+.ja-composer:focus-within .ja-add{border-color:#65c4ff;box-shadow:0 0 12px #168bff99}
+.ja-send{transition:transform .18s ease,box-shadow .18s ease}
+.ja-send:hover{transform:scale(1.06);box-shadow:0 0 22px #ff1b2a,0 0 12px #ffc52e}
+.ja-artwork:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 35%,#02050b55 100%);mix-blend-mode:multiply}
+@media(prefers-reduced-motion:reduce){.ja-main:before{animation:none}}
