@@ -236,13 +236,13 @@ export default function JaRobotLive() {
 
   const transcriptText = messages.map(message => {
     const speaker = message.role === "user" ? "YOU" : "JA ROBOT";
-    return speaker + "\\n" + message.content;
-  }).join("\\n\\n");
+    return speaker + "\n" + message.content;
+  }).join("\n\n");
 
   const saveTranscript = useCallback(() => {
     if (!messages.length) return;
-    const header = "ጃJa AI — JA Robot Conversation Transcript\\nSaved: " + new Date().toLocaleString() + "\\n\\n";
-    const blob = new Blob(["\\uFEFF" + header + transcriptText + "\\n"], { type: "text/plain;charset=utf-8" });
+    const header = "ጃJa AI — JA Robot Conversation Transcript\\nSaved: " + new Date().toLocaleString() + "\n\n";
+    const blob = new Blob(["\uFEFF" + header + transcriptText + "\n"], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
