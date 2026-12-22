@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import {
   MessageSquare, House, Boxes, Bot, Clapperboard, Folder, ChartNoAxesColumn,
-  Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight
+  Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight, AudioLines, Volume2, VolumeX, Square, Sparkles
 } from "lucide-react";
 
 const projects = [
