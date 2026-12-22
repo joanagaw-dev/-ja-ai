@@ -304,7 +304,38 @@ export default function JaRobotLive() {
         <div><span>CONVERSATIONAL INTELLIGENCE</span><h1>JA Robot</h1><p>Your voice-first AI companion</p></div>
         <b className="ja-backend-label">GEMINI LIVE</b>
       </div>
-      <div className={"ja-robot-orb " + state}><AudioLines size={38}/></div>
+      <div className={"ja-robot-stage " + state} role="img" aria-label={"JA Robot " + state}>
+        <div className="ja-robot-aura"/>
+        <div className="ja-robot-orbit ja-robot-orbit-one"><i/></div>
+        <div className="ja-robot-orbit ja-robot-orbit-two"><i/></div>
+        <svg className="ja-robot-character" viewBox="0 0 260 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="jaBotShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f5fbff"/><stop offset=".28" stopColor="#8fa9bd"/><stop offset=".62" stopColor="#263e55"/><stop offset="1" stopColor="#0a1727"/></linearGradient>
+            <linearGradient id="jaBotFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#142d45"/><stop offset="1" stopColor="#050d18"/></linearGradient>
+            <linearGradient id="jaBotGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0a3"/><stop offset=".5" stopColor="#d5a52d"/><stop offset="1" stopColor="#795016"/></linearGradient>
+            <filter id="jaBotGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="130" cy="222" rx="67" ry="9" fill="#168bff" opacity=".22"/>
+          <path d="M88 176 Q130 157 172 176 L185 217 Q130 238 75 217Z" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M104 180 Q130 170 156 180 L164 210 Q130 223 96 210Z" fill="#10263a" stroke="#5b91b7" strokeWidth="2"/>
+          <path d="M113 187 L130 194 L147 187" fill="none" stroke="#56c7ff" strokeWidth="3" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <rect x="55" y="72" width="150" height="116" rx="38" fill="url(#jaBotShell)" stroke="url(#jaBotGold)" strokeWidth="4"/>
+          <rect x="66" y="84" width="128" height="91" rx="29" fill="url(#jaBotFace)" stroke="#5b7891" strokeWidth="2"/>
+          <path d="M55 112 L42 122 L48 151 L65 155" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M205 112 L218 122 L212 151 L195 155" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <circle cx="51" cy="137" r="7" fill="#39baff" filter="url(#jaBotGlow)"/>
+          <circle cx="209" cy="137" r="7" fill="#39baff" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-eye ja-robot-eye-left" d="M91 123 Q104 108 117 123" fill="none" stroke="#8de5ff" strokeWidth="7" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-eye ja-robot-eye-right" d="M143 123 Q156 108 169 123" fill="none" stroke="#8de5ff" strokeWidth="7" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-mouth" d="M111 151 Q130 161 149 151" fill="none" stroke="#e5bd53" strokeWidth="4" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path d="M105 74 L105 57 Q130 43 155 57 L155 74" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M130 58 L130 35" stroke="#d4b14d" strokeWidth="4" strokeLinecap="round"/>
+          <circle cx="130" cy="28" r="10" fill="#e8c55b" stroke="#fff0a3" strokeWidth="3" filter="url(#jaBotGlow)"/>
+          <path d="M92 91 Q130 78 168 91" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+        <div className="ja-robot-stage-label">{state === "idle" ? "READY TO CONNECT" : state === "connecting" ? "CONNECTING" : state === "listening" ? "I'M LISTENING" : state === "speaking" ? "SPEAKING" : state === "thinking" ? "THINKING" : "NEEDS ATTENTION"}</div>
+        <div className="ja-robot-wave" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>
+      </div>
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
       <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 0.9×</span></div>
