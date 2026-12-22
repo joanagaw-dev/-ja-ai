@@ -343,6 +343,11 @@ def create_live_token(origin: str | None = Header(default=None)) -> dict[str, st
         for item in (settings.web_origins or settings.web_origin).split(",")
         if item.strip()
     }
+    # Explicitly allow the verified Vercel Preview origin for this feature branch.
+    # Keep Render's existing WEB_ORIGINS / WEB_ORIGIN values unchanged.
+    allowed_origins.add(
+        "https://ja-ai-git-feature-ja-robot-conver-cb3bf2-joanagaw-devs-projects.vercel.app"
+    )
     if not origin or origin.rstrip("/") not in allowed_origins:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
 
