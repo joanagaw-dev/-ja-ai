@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
-const GREETING = "ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?";
+const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። ምን ልታዘዝ?";
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = "";
