@@ -347,6 +347,9 @@ def create_live_token(origin: str | None = Header(default=None)) -> dict[str, st
     # Keep Render's existing WEB_ORIGINS / WEB_ORIGIN values unchanged.
     allowed_origins.add(
         "https://ja-ai-git-feature-ja-robot-conver-cb3bf2-joanagaw-devs-projects.vercel.app"
+    allowed_origins.add(
+        "https://ja-ogcl4qewj-joanagaw-devs-projects.vercel.app"
+    )
     )
     if not origin or origin.rstrip("/") not in allowed_origins:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
