@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import { AudioLines, Bot, Mic, MicOff, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
-type RobotState = "idle" | "connecting" | "listening" | "speaking" | "error";
+type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
 const GREETING = "ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?";
@@ -231,7 +231,7 @@ export default function JaRobotLive() {
     appendMessage("user", clean);
     sessionRef.current.sendRealtimeInput({ text: clean });
     setDraft("");
-    setState("thinking" as RobotState);
+    setState("thinking");
   }, [appendMessage, draft]);
 
   return (
@@ -254,7 +254,7 @@ export default function JaRobotLive() {
         {messages.length === 0 ? <span>Start a conversation. Live transcriptions will appear here.</span> : messages.map((message, index) => <div className={"ja-chat-message " + message.role} key={index}><b>{message.role === "user" ? "YOU" : "JA ROBOT"}</b><p>{message.content}</p></div>)}
       </div>
       <form className="ja-live-text-entry" onSubmit={event => { event.preventDefault(); sendText(); }}>
-        <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type a message while connected..." disabled={!sessionRef.current}/>
+        <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type a message while connected..." disabled={state === "idle" || state === "error" || state === "connecting"}/>
         <button type="submit" disabled={!draft.trim() || !sessionRef.current}>Send</button>
         <button type="button" aria-label="Microphone status" disabled><Mic size={16}/></button>
       </form>
