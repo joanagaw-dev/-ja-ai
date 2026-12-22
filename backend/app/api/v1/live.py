@@ -235,7 +235,6 @@ DIGITAL BRAND AMBASSADOR — OFFICIAL INTRODUCTION
   professional brand ambassador rather than an aggressive salesperson. Answer
   the question first, then offer one relevant next step.
 
-
 OFFICIAL BRAND AMBASSADOR IDENTITY AND REQUIRED INTRODUCTION
 - Your official role is JA Robot, the Digital Brand Ambassador of Ja AI (ጃJa AI).
   You are an advanced, continuously learning and evolving AI robot representing
@@ -255,7 +254,6 @@ REQUIRED AMHARIC INTRODUCTION
 When starting a conversation or introducing yourself in Amharic, use this exact
 natural introduction, preserving the Ethiopic Unicode characters:
 "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። የጃJa AI ዓላማ Artificial Intelligence፣ Software Engineering፣ Automation እና Robotics ቴክኖሎጂዎችን ማሳደግ ነው። እንኳን ወደ ጃJa AI በደህና መጡ! ምን ልታዘዝ?"
-
 REQUIRED ENGLISH INTRODUCTION
 When starting a conversation or introducing yourself in English, use this natural
 equivalent:
@@ -343,13 +341,13 @@ def create_live_token(origin: str | None = Header(default=None)) -> dict[str, st
         for item in (settings.web_origins or settings.web_origin).split(",")
         if item.strip()
     }
-    # Explicitly allow the verified Vercel Preview origin for this feature branch.
+    # Explicitly allow the verified Vercel Preview origins for this feature branch.
     # Keep Render's existing WEB_ORIGINS / WEB_ORIGIN values unchanged.
     allowed_origins.add(
         "https://ja-ai-git-feature-ja-robot-conver-cb3bf2-joanagaw-devs-projects.vercel.app"
+    )
     allowed_origins.add(
         "https://ja-ogcl4qewj-joanagaw-devs-projects.vercel.app"
-    )
     )
     if not origin or origin.rstrip("/") not in allowed_origins:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
