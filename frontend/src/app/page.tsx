@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import JaRobotLive from "../components/ja-robot-live";
 import {
   MessageSquare, House, Boxes, Bot, Clapperboard, Folder, ChartNoAxesColumn,
   Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight, AudioLines, Volume2, VolumeX, Square, Sparkles
@@ -165,15 +166,7 @@ export default function Home() {
           <div className="ja-center-glow"/>
         </div>
 
-        <section className="ja-robot-panel" aria-label="JA Robot voice assistant">
-          <div className="ja-robot-heading"><div className="ja-robot-mark"><Bot size={25}/></div><div><span>CONVERSATIONAL INTELLIGENCE</span><h1>JA Robot</h1><p>Your voice-first AI companion</p></div><b className="ja-backend-label">BACKEND PENDING</b></div>
-          <div className={"ja-robot-orb " + voiceState}><AudioLines size={38}/></div>
-          <div className="ja-voice-state">{voiceState.toUpperCase()}</div>
-          <p className="ja-voice-notice" aria-live="polite">{voiceNotice}</p>
-          <div className="ja-voice-settings"><span><b>VOICE</b> Male preferred</span><span><b>LANGUAGE</b> Auto / device-assisted</span><span><b>SPEED</b> 1.0×</span></div>
-          <div className="ja-voice-actions"><button className="ja-start-robot" onClick={startRobot}><Sparkles size={17}/> Start JA Robot</button><button className="ja-stop-voice" onClick={stopVoice}><Square size={14}/> Stop</button><button className="ja-voice-toggle" onClick={() => setVoiceEnabled(v => !v)}>{voiceEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {voiceEnabled ? "Voice on" : "Voice off"}</button></div>
-          <div className="ja-chat-log">{messages.length === 0 ? <span>Start a conversation. Messages will appear here.</span> : messages.map((m, i) => <div className={"ja-chat-message " + m.role} key={i}><b>{m.role === "user" ? "YOU" : "JA ROBOT"}</b><p>{m.content}</p></div>)}</div>
-        </section>
+        <JaRobotLive />
         <div className="ja-composer-frame">
           <div className="ja-composer">
             <button className="ja-add" aria-label="Add attachment"><Plus size={27}/></button>
