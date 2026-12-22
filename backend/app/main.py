@@ -17,6 +17,7 @@ allowed_origins.update(
     {
         "https://ja-ai-git-feature-ja-robot-conver-cb3bf2-joanagaw-devs-projects.vercel.app",
         "https://ja-ogcl4qewj-joanagaw-devs-projects.vercel.app",
+        "https://ja-k1mb8hst9-joanagaw-devs-projects.vercel.app",
     }
 )
 
