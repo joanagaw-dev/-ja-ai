@@ -20,4 +20,4 @@ def test_provider_status_does_not_expose_secrets() -> None:
     assert body["routing_mode"] == "hybrid"
     assert "providers" in body
     assert all("api_key" not in provider for provider in body["providers"])
-    assert all("configured" in provider for provider in body["providers"])
+    assert all("credentials_configured" in provider for provider in body["providers"])
