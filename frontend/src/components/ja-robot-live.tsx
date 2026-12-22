@@ -84,12 +84,21 @@ export default function JaRobotLive() {
   }, [stopAudioCapture]);
 
   const appendMessage = useCallback((role: ChatMessage["role"], content: string) => {
-    const clean = content.trim();
+    const clean = content.replace(/\\s+/g, " ").trim();
     if (!clean) return;
     setMessages(previous => {
-      const last = previous[previous.length - 1];
-      if (last?.role === role && last.content === clean) return previous;
-      return [...previous, { role, content: clean }];
+      const lastIndex = previous.length - 1;
+      const last = previous[lastIndex];
+      if (last?.role !== role) return [...previous, { role, content: clean }];
+
+      // Live transcription can arrive in small cumulative chunks. Replace a
+      // previous prefix instead of duplicating it; otherwise join readable text.
+      if (clean.startsWith(last.content)) {
+        return [...previous.slice(0, lastIndex), { role, content: clean }];
+      }
+      if (last.content.startsWith(clean) || last.content.endsWith(clean)) return previous;
+      const separator = /[\\s]$/.test(last.content) || /^[,.;:!?።፣፤፥፦]/.test(clean) ? "" : " ";
+      return [...previous.slice(0, lastIndex), { role, content: last.content + separator + clean }];
     });
   }, []);
 
