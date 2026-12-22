@@ -132,3 +132,26 @@ button{color:inherit;cursor:pointer}
 .ja-live-text-entry button:disabled{opacity:.4;cursor:not-allowed}
 .ja-voice-actions button:disabled{opacity:.65;cursor:default}
 @media(max-width:650px){.ja-live-text-entry{margin-top:6px;padding-top:6px}.ja-live-text-entry input{height:30px;font-size:9px}.ja-live-text-entry button{height:30px;padding:0 8px;font-size:9px}}
+
+
+/* JA Robot live transcript export and print-to-PDF */
+.ja-transcript-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #263747}
+.ja-transcript-actions>span,.ja-transcript-actions>div,.ja-transcript-actions button{display:flex;align-items:center;gap:6px}
+.ja-transcript-actions>span{font-size:9px;color:#91a5b7}
+.ja-transcript-actions>div{flex-wrap:wrap}
+.ja-transcript-actions button{min-height:30px;padding:0 9px;border:1px solid #3d6685;border-radius:7px;background:#101d2a;color:#e7f4ff;font-size:9px;font-weight:700}
+.ja-transcript-actions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:650px){.ja-transcript-actions{align-items:flex-start;flex-direction:column}.ja-transcript-actions button{min-height:28px}}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff!important;color:#111!important}
+  body *{visibility:hidden!important}
+  .ja-robot-panel,.ja-robot-panel *{visibility:visible!important}
+  .ja-robot-panel{position:static!important;transform:none!important;width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;color:#111!important;box-shadow:none!important;backdrop-filter:none!important}
+  .ja-robot-heading h1,.ja-robot-heading p,.ja-robot-heading span,.ja-voice-state,.ja-chat-message p,.ja-chat-message b,.ja-transcript-actions>span{color:#111!important}
+  .ja-robot-heading,.ja-robot-orb,.ja-voice-state,.ja-voice-notice,.ja-voice-settings,.ja-voice-actions,.ja-live-text-entry,.ja-transcript-actions{display:none!important}
+  .ja-chat-log{display:block!important;max-height:none!important;overflow:visible!important;border:0!important}
+  .ja-chat-message{break-inside:avoid;background:#fff!important;border:1px solid #ccc!important;margin:0 0 10px!important}
+  .ja-chat-message p{font-size:11pt!important;line-height:1.5!important;white-space:pre-wrap!important}
+  .ja-chat-message b{font-size:9pt!important}
+}
