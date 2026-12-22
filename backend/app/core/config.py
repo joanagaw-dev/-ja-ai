@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4.1-mini"
     anthropic_model: str = "claude-sonnet-4-5"
     google_model: str = "gemini-2.5-flash"
+    google_live_model: str = "gemini-3.8-live"
     xai_model: str = "grok-4.7"
     deepseek_model: str = "deepseek-chat"
 
