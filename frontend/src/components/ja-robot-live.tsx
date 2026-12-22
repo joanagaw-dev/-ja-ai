@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleGenAI } from "@google/genai";
-import { AudioLines, Bot, Mic, MicOff, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, Bot, Download, FileText, Mic, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
@@ -225,6 +225,29 @@ export default function JaRobotLive() {
     }
   }, [appendMessage, playPcm, startMicrophone, stopAudioCapture]);
 
+  const transcriptText = messages.map(message => {
+    const speaker = message.role === "user" ? "YOU" : "JA ROBOT";
+    return speaker + "\\n" + message.content;
+  }).join("\\n\\n");
+
+  const saveTranscript = useCallback(() => {
+    if (!messages.length) return;
+    const header = "ጃJa AI — JA Robot Conversation Transcript\\nSaved: " + new Date().toLocaleString() + "\\n\\n";
+    const blob = new Blob(["\\uFEFF" + header + transcriptText + "\\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "JA-Robot-Transcript-" + new Date().toISOString().replace(/[:.]/g, "-") + ".txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, [messages.length, transcriptText]);
+
+  const printTranscript = useCallback(() => {
+    if (messages.length) window.print();
+  }, [messages.length]);
+
   const sendText = useCallback(() => {
     const clean = draft.trim();
     if (!clean || !sessionRef.current) return;
@@ -250,8 +273,15 @@ export default function JaRobotLive() {
         <button className="ja-stop-voice" onClick={stopRobot}><Square size={14}/> Stop</button>
         <button className="ja-voice-toggle" onClick={() => setVoiceEnabled(value => !value)}>{voiceEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {voiceEnabled ? "Voice on" : "Voice off"}</button>
       </div>
-      <div className="ja-chat-log">
+      <div className="ja-chat-log" aria-live="polite">
         {messages.length === 0 ? <span>Start a conversation. Live transcriptions will appear here.</span> : messages.map((message, index) => <div className={"ja-chat-message " + message.role} key={index}><b>{message.role === "user" ? "YOU" : "JA ROBOT"}</b><p>{message.content}</p></div>)}
+      </div>
+      <div className="ja-transcript-actions">
+        <span><FileText size={14}/> Live transcript · {messages.length} entries</span>
+        <div>
+          <button type="button" onClick={saveTranscript} disabled={!messages.length}><Download size={14}/> Save TXT</button>
+          <button type="button" onClick={printTranscript} disabled={!messages.length}><FileText size={14}/> Save PDF</button>
+        </div>
       </div>
       <form className="ja-live-text-entry" onSubmit={event => { event.preventDefault(); sendText(); }}>
         <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Type a message while connected..." disabled={state === "idle" || state === "error" || state === "connecting"}/>
