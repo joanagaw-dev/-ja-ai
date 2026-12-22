@@ -12,7 +12,7 @@ async def provider_status() -> dict[str, object]:
     return {
         "routing_mode": "hybrid",
         "providers": [
-            {"id": provider, "configured": is_configured, "live_requests_enabled": is_configured}
+            {"id": provider, "credentials_configured": is_configured}
             for provider, is_configured in configured(settings).items()
         ],
         "capabilities": {
