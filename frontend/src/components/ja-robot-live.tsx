@@ -26,15 +26,6 @@ function base64ToBytes(value: string) {
   return bytes;
 }
 
-function floatToPcm16(input: Float32Array) {
-  const output = new Int16Array(input.length);
-  for (let i = 0; i < input.length; i++) {
-    const sample = Math.max(-1, Math.min(1, input[i]));
-    output[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
-  }
-  return new Uint8Array(output.buffer);
-}
-
 export default function JaRobotLive() {
   const [state, setState] = useState<RobotState>("idle");
   const [notice, setNotice] = useState("Start JA Robot to connect securely to Gemini Live.");
@@ -44,7 +35,7 @@ export default function JaRobotLive() {
   const sessionRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const processorRef = useRef<AudioWorkletNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const playbackContextRef = useRef<AudioContext | null>(null);
   const nextPlaybackTimeRef = useRef(0);
@@ -54,6 +45,8 @@ export default function JaRobotLive() {
   useEffect(() => { voiceEnabledRef.current = voiceEnabled; }, [voiceEnabled]);
 
   const stopAudioCapture = useCallback(() => {
+    try { processorRef.current?.port.postMessage({ type: "flush" }); } catch {}
+    processorRef.current?.port.close();
     processorRef.current?.disconnect();
     sourceRef.current?.disconnect();
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -127,28 +120,51 @@ export default function JaRobotLive() {
   }, []);
 
   const startMicrophone = useCallback(async () => {
+    if (!("AudioWorkletNode" in window) || !("audioWorklet" in AudioContext.prototype)) {
+      throw new Error("This browser does not support AudioWorklet. Please use an up-to-date browser.");
+    }
     const media = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
     });
     if (stoppedRef.current) { media.getTracks().forEach(track => track.stop()); return; }
     streamRef.current = media;
-    const context = new AudioContext({ sampleRate: 16000 });
+    const context = new AudioContext();
     audioContextRef.current = context;
+    await context.audioWorklet.addModule("/worklets/pcm-processor.js");
     await context.resume();
+    if (stoppedRef.current) { media.getTracks().forEach(track => track.stop()); return; }
+
     const source = context.createMediaStreamSource(media);
-    const processor = context.createScriptProcessor(2048, 1, 1);
+    const processor = new AudioWorkletNode(context, "pcm-processor", {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      outputChannelCount: [1],
+      channelCount: 1,
+      channelCountMode: "explicit",
+      channelInterpretation: "speakers",
+      processorOptions: { targetSampleRate: 16000, chunkSize: 2048 },
+    });
+    const silentGain = context.createGain();
+    silentGain.gain.value = 0;
     sourceRef.current = source;
     processorRef.current = processor;
-    processor.onaudioprocess = event => {
+    processor.port.onmessage = event => {
       const session = sessionRef.current;
-      if (!session || stoppedRef.current) return;
-      const pcmBytes = floatToPcm16(event.inputBuffer.getChannelData(0));
+      if (!session || stoppedRef.current || !(event.data instanceof ArrayBuffer)) return;
       session.sendRealtimeInput({
-        audio: { data: bytesToBase64(pcmBytes), mimeType: "audio/pcm;rate=16000" },
+        audio: {
+          data: bytesToBase64(new Uint8Array(event.data)),
+          mimeType: "audio/pcm;rate=16000",
+        },
       });
     };
+    processor.onprocessorerror = () => {
+      setState("error");
+      setNotice("Microphone audio processor stopped unexpectedly. Please restart JA Robot.");
+    };
     source.connect(processor);
-    processor.connect(context.destination);
+    processor.connect(silentGain);
+    silentGain.connect(context.destination);
   }, []);
 
   const startRobot = useCallback(async () => {
