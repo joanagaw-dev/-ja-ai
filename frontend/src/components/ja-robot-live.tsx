@@ -84,7 +84,7 @@ export default function JaRobotLive() {
   }, [stopAudioCapture]);
 
   const appendMessage = useCallback((role: ChatMessage["role"], content: string) => {
-    const clean = content.replace(/\\s+/g, " ").trim();
+    const clean = content.replace(/\s+/g, " ").trim();
     if (!clean) return;
     setMessages(previous => {
       const lastIndex = previous.length - 1;
@@ -97,7 +97,7 @@ export default function JaRobotLive() {
         return [...previous.slice(0, lastIndex), { role, content: clean }];
       }
       if (last.content.startsWith(clean) || last.content.endsWith(clean)) return previous;
-      const separator = /[\\s]$/.test(last.content) || /^[,.;:!?።፣፤፥፦]/.test(clean) ? "" : " ";
+      const separator = /[\s]$/.test(last.content) || /^[,.;:!?።፣፤፥፦]/.test(clean) ? "" : " ";
       return [...previous.slice(0, lastIndex), { role, content: last.content + separator + clean }];
     });
   }, []);
