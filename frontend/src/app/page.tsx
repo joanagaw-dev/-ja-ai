@@ -36,7 +36,7 @@ export default function Home() {
     if (!voiceEnabled || !("speechSynthesis" in window)) { if (after) after(); return; }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = navigator.language || "en-US";
+    utterance.lang = /[ሀ-ፐ]/.test(text) ? "am-ET" : (navigator.language || "en-US");
     utterance.rate = 1;
     const voices = window.speechSynthesis.getVoices();
     const sameLanguage = voices.filter(v => v.lang.toLowerCase().startsWith(utterance.lang.toLowerCase().split("-")[0]));
@@ -51,6 +51,7 @@ export default function Home() {
   async function sendVoiceMessage(text: string) {
     const clean = text.trim();
     if (!clean) return;
+    setPrompt("");
     setMessages(previous => [...previous, { role: "user", content: clean }]);
     setVoiceState("thinking");
     const base = process.env.NEXT_PUBLIC_JA_API_URL;
@@ -84,6 +85,7 @@ export default function Home() {
     if (!Speech) { setVoiceNotice("Speech recognition is not supported by this browser. You can type below."); return; }
     const recognition = new Speech();
     recognition.lang = navigator.language || "en-US";
+    let submitted = false;
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.onresult = (event: any) => {
@@ -92,12 +94,13 @@ export default function Home() {
       setPrompt(transcript.trim());
       const finalResult = event.results[event.results.length - 1];
       if (finalResult && finalResult.isFinal && transcript.trim()) {
+        submitted = true;
         recognition.stop();
         void sendVoiceMessage(transcript.trim());
       }
     };
     recognition.onerror = (event: any) => { setVoiceState("idle"); setVoiceNotice("Microphone / speech error: " + event.error); };
-    recognition.onend = () => setVoiceState("idle");
+    recognition.onend = () => { if (!submitted) setVoiceState("idle"); };
     recognitionRef.current = recognition;
     try {
       recognition.start();
