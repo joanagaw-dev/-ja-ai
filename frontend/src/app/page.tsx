@@ -84,7 +84,28 @@ export default function Home() {
             <>
               <section className="welcome-row">
                 <div><div className="eyebrow"><span className="eyebrow-line"/> YOUR INTELLIGENCE WORKSPACE</div><h1>Make your next idea<br/><em>happen.</em></h1><p className="welcome-copy">One workspace to create, build, automate, and grow — with AI working alongside you.</p></div>
-                <div className="welcome-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core robot-core" role="img" aria-label="JA AI robot assistant"><Bot size={48} strokeWidth={1.35}/></div><span className="orb-label">HYBRID<br/>INTELLIGENCE</span></div>
+                <div className="welcome-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core robot-core" role="img" aria-label="JA AI silver robot assistant">
+                    <svg className="ja-robot-art" viewBox="0 0 180 210" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="botMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff"/><stop offset=".28" stopColor="#cbd3da"/><stop offset=".58" stopColor="#68737d"/><stop offset=".82" stopColor="#eef1f4"/><stop offset="1" stopColor="#59636d"/></linearGradient>
+                        <linearGradient id="botDark" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#323a43"/><stop offset="1" stopColor="#080b10"/></linearGradient>
+                        <filter id="botGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                      </defs>
+                      <ellipse cx="90" cy="195" rx="52" ry="8" fill="#e3424a" opacity=".35"/>
+                      <path d="M90 22V9" stroke="#d9b45d" strokeWidth="5" strokeLinecap="round"/><circle cx="90" cy="8" r="7" fill="#ed3444" filter="url(#botGlow)"/>
+                      <path d="M50 65Q50 35 80 32H100Q130 35 130 65V112Q130 128 114 132H66Q50 128 50 112Z" fill="url(#botMetal)" stroke="#f3d27b" strokeWidth="2.5"/>
+                      <path d="M59 69Q59 49 79 47H101Q121 49 121 69V100Q121 112 108 115H72Q59 112 59 100Z" fill="url(#botDark)" stroke="#697783" strokeWidth="2"/>
+                      <path d="M70 80Q78 72 86 80" fill="none" stroke="#ff3448" strokeWidth="4" strokeLinecap="round" filter="url(#botGlow)"/>
+                      <path d="M94 80Q102 72 110 80" fill="none" stroke="#ff3448" strokeWidth="4" strokeLinecap="round" filter="url(#botGlow)"/>
+                      <path d="M80 98Q90 105 100 98" fill="none" stroke="#e8c56c" strokeWidth="3" strokeLinecap="round"/>
+                      <path d="M44 73L31 83V108L47 113M136 73L149 83V108L133 113" fill="none" stroke="url(#botMetal)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M66 132L58 147V176Q58 186 69 186H111Q122 186 122 176V147L114 132Z" fill="url(#botMetal)" stroke="#d9b45d" strokeWidth="2"/>
+                      <path d="M73 143H107V170H73Z" rx="8" fill="#10151c" stroke="#74818c" strokeWidth="2"/>
+                      <path d="M82 155H98" stroke="#ed3444" strokeWidth="4" strokeLinecap="round" filter="url(#botGlow)"/>
+                      <path d="M62 153L45 164V179M118 153L135 164V179" fill="none" stroke="#aeb8c1" strokeWidth="9" strokeLinecap="round"/>
+                      <path d="M76 187V197M104 187V197" stroke="#d8b45d" strokeWidth="8" strokeLinecap="round"/>
+                    </svg>
+                  </div><span className="orb-label">HYBRID<br/>INTELLIGENCE</span></div>
               </section>
 
               <section className="prompt-card">
