@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   MessageSquare, House, Boxes, Bot, Clapperboard, Folder, ChartNoAxesColumn,
   Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight
@@ -26,6 +26,97 @@ export default function Home() {
   const [active, setActive] = useState("New Chat");
   const [prompt, setPrompt] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [voiceState, setVoiceState] = useState("idle");
+  const [voiceNotice, setVoiceNotice] = useState("Start JA Robot to begin. Browser speech support varies by device.");
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [messages, setMessages] = useState<Array<{role: string; content: string}>>([]);
+  const recognitionRef = useRef<any>(null);
+
+  function speak(text: string, after?: () => void) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) { if (after) after(); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = navigator.language || "en-US";
+    utterance.rate = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const sameLanguage = voices.filter(v => v.lang.toLowerCase().startsWith(utterance.lang.toLowerCase().split("-")[0]));
+    const male = sameLanguage.find(v => /male|david|mark|alex|daniel|george/i.test(v.name));
+    if (male) utterance.voice = male;
+    utterance.onstart = () => setVoiceState("speaking");
+    utterance.onend = () => { setVoiceState("idle"); if (after) after(); };
+    utterance.onerror = () => { setVoiceState("idle"); setVoiceNotice("Speech playback is not available on this device."); };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  async function sendVoiceMessage(text: string) {
+    const clean = text.trim();
+    if (!clean) return;
+    setMessages(previous => [...previous, { role: "user", content: clean }]);
+    setVoiceState("thinking");
+    const base = process.env.NEXT_PUBLIC_JA_API_URL;
+    if (!base) {
+      const note = "JA Robot interface is ready, but the secure AI backend is not connected. This message was not sent to an AI provider.";
+      setMessages(previous => [...previous, { role: "assistant", content: note }]);
+      setVoiceNotice("Backend pending. NEXT_PUBLIC_JA_API_URL is not configured.");
+      setVoiceState("idle");
+      return;
+    }
+    try {
+      const response = await fetch(base.replace(/\/$/, "") + "/api/v1/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider: "auto", task_type: "general", messages: [{ role: "user", content: clean }] })
+      });
+      if (!response.ok) throw new Error("Backend HTTP " + response.status);
+      const data = await response.json();
+      if (!data.content) throw new Error("Empty AI response");
+      setMessages(previous => [...previous, { role: "assistant", content: data.content }]);
+      setVoiceNotice("Reply received from " + (data.provider || "JA AI") + ".");
+      speak(data.content);
+    } catch (error) {
+      setMessages(previous => [...previous, { role: "assistant", content: "I could not connect to the JA AI backend. Please check its deployment and try again." }]);
+      setVoiceNotice(error instanceof Error ? error.message : "Connection error");
+      setVoiceState("idle");
+    }
+  }
+
+  function listen() {
+    const Speech = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!Speech) { setVoiceNotice("Speech recognition is not supported by this browser. You can type below."); return; }
+    const recognition = new Speech();
+    recognition.lang = navigator.language || "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+      setPrompt(transcript.trim());
+      const finalResult = event.results[event.results.length - 1];
+      if (finalResult && finalResult.isFinal && transcript.trim()) {
+        recognition.stop();
+        void sendVoiceMessage(transcript.trim());
+      }
+    };
+    recognition.onerror = (event: any) => { setVoiceState("idle"); setVoiceNotice("Microphone / speech error: " + event.error); };
+    recognition.onend = () => setVoiceState("idle");
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setVoiceState("listening");
+      setVoiceNotice("Listening with device language " + recognition.lang + ". True Amharic-English auto detection needs a connected speech service.");
+    } catch { setVoiceState("idle"); setVoiceNotice("Could not start microphone. Check browser permission."); }
+  }
+
+  function startRobot() {
+    setVoiceNotice("JA Robot is introducing itself. Microphone permission may be requested next.");
+    speak("ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ?", listen);
+  }
+
+  function stopVoice() {
+    recognitionRef.current?.stop();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setVoiceState("idle");
+    setVoiceNotice("Voice interaction stopped.");
+  }
 
   return (
     <main className="ja-screen">
@@ -69,14 +160,23 @@ export default function Home() {
           <div className="ja-center-glow"/>
         </div>
 
+        <section className="ja-robot-panel" aria-label="JA Robot voice assistant">
+          <div className="ja-robot-heading"><div className="ja-robot-mark"><Bot size={25}/></div><div><span>CONVERSATIONAL INTELLIGENCE</span><h1>JA Robot</h1><p>Your voice-first AI companion</p></div><b className="ja-backend-label">BACKEND PENDING</b></div>
+          <div className={"ja-robot-orb " + voiceState}><AudioLines size={38}/></div>
+          <div className="ja-voice-state">{voiceState.toUpperCase()}</div>
+          <p className="ja-voice-notice" aria-live="polite">{voiceNotice}</p>
+          <div className="ja-voice-settings"><span><b>VOICE</b> Male preferred</span><span><b>LANGUAGE</b> Auto / device-assisted</span><span><b>SPEED</b> 1.0×</span></div>
+          <div className="ja-voice-actions"><button className="ja-start-robot" onClick={startRobot}><Sparkles size={17}/> Start JA Robot</button><button className="ja-stop-voice" onClick={stopVoice}><Square size={14}/> Stop</button><button className="ja-voice-toggle" onClick={() => setVoiceEnabled(v => !v)}>{voiceEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {voiceEnabled ? "Voice on" : "Voice off"}</button></div>
+          <div className="ja-chat-log">{messages.length === 0 ? <span>Start a conversation. Messages will appear here.</span> : messages.map((m, i) => <div className={"ja-chat-message " + m.role} key={i}><b>{m.role === "user" ? "YOU" : "JA ROBOT"}</b><p>{m.content}</p></div>)}</div>
+        </section>
         <div className="ja-composer-frame">
           <div className="ja-composer">
             <button className="ja-add" aria-label="Add attachment"><Plus size={27}/></button>
             <span className="ja-input-divider"/>
             <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={1} placeholder="Message ጃJa AI..."/>
             <button className="ja-tool" aria-label="Attach file"><Paperclip size={27}/></button>
-            <button className="ja-tool" aria-label="Voice input"><Mic size={28}/></button>
-            <button className="ja-send" aria-label="Send message" onClick={() => { if (prompt.trim()) setActive("AI Workspace"); }}><Send size={25} fill="currentColor"/></button>
+            <button className="ja-tool" aria-label="Voice input" onClick={listen}><Mic size={28}/></button>
+            <button className="ja-send" aria-label="Send message" onClick={() => { void sendVoiceMessage(prompt); if (prompt.trim()) setActive("AI Workspace"); }}><Send size={25} fill="currentColor"/></button>
           </div>
           <div className="ja-composer-note">{active === "New Chat" ? "Your private intelligence workspace" : active}</div>
         </div>
