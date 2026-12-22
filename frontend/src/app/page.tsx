@@ -84,7 +84,7 @@ export default function Home() {
             <>
               <section className="welcome-row">
                 <div><div className="eyebrow"><span className="eyebrow-line"/> YOUR INTELLIGENCE WORKSPACE</div><h1>Make your next idea<br/><em>happen.</em></h1><p className="welcome-copy">One workspace to create, build, automate, and grow — with AI working alongside you.</p></div>
-                <div className="welcome-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core"><Sparkles size={31}/></div><span className="orb-label">HYBRID<br/>INTELLIGENCE</span></div>
+                <div className="welcome-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core robot-core" role="img" aria-label="JA AI robot assistant"><Bot size={48} strokeWidth={1.35}/></div><span className="orb-label">HYBRID<br/>INTELLIGENCE</span></div>
               </section>
 
               <section className="prompt-card">
