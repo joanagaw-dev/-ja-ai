@@ -39,8 +39,28 @@ export default function JaRobotLive() {
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const playbackContextRef = useRef<AudioContext | null>(null);
   const nextPlaybackTimeRef = useRef(0);
+  const playbackEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioTurnCompleteRef = useRef(false);
   const stoppedRef = useRef(false);
   const voiceEnabledRef = useRef(true);
+
+  const schedulePlaybackIdle = useCallback(() => {
+    const context = playbackContextRef.current;
+    if (!context || !audioTurnCompleteRef.current) return;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    const remainingMs = Math.max(0, (nextPlaybackTimeRef.current - context.currentTime) * 1000) + 80;
+    playbackEndTimerRef.current = setTimeout(() => {
+      playbackEndTimerRef.current = null;
+      if (
+        sessionRef.current &&
+        !stoppedRef.current &&
+        audioTurnCompleteRef.current &&
+        context.currentTime >= nextPlaybackTimeRef.current - 0.04
+      ) {
+        setState("listening");
+      }
+    }, remainingMs);
+  }, []);
 
   useEffect(() => { voiceEnabledRef.current = voiceEnabled; }, [voiceEnabled]);
 
@@ -62,6 +82,9 @@ export default function JaRobotLive() {
     stopAudioCapture();
     try { sessionRef.current?.close(); } catch {}
     sessionRef.current = null;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    audioTurnCompleteRef.current = false;
     void playbackContextRef.current?.close();
     playbackContextRef.current = null;
     nextPlaybackTimeRef.current = 0;
@@ -73,6 +96,9 @@ export default function JaRobotLive() {
     stoppedRef.current = true;
     stopAudioCapture();
     try { sessionRef.current?.close(); } catch {}
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    audioTurnCompleteRef.current = false;
     void playbackContextRef.current?.close();
   }, [stopAudioCapture]);
 
@@ -97,6 +123,12 @@ export default function JaRobotLive() {
 
   const playPcm = useCallback(async (base64: string, mimeType?: string) => {
     if (!voiceEnabledRef.current) return;
+    // Mark audio active before awaiting AudioContext.resume(), so a fast
+    // turnComplete event cannot switch the robot back to listening too early.
+    audioTurnCompleteRef.current = false;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    setState("speaking");
     const sampleRateMatch = mimeType?.match(/rate=(\d+)/);
     const sampleRate = sampleRateMatch ? Number(sampleRateMatch[1]) : 24000;
     const context = playbackContextRef.current ?? new AudioContext();
@@ -116,11 +148,10 @@ export default function JaRobotLive() {
     const startAt = Math.max(context.currentTime + 0.02, nextPlaybackTimeRef.current);
     source.start(startAt);
     nextPlaybackTimeRef.current = startAt + audioBuffer.duration;
-    setState("speaking");
-    source.onended = () => {
-      if (sessionRef.current && !stoppedRef.current) setState("listening");
-    };
-  }, []);
+    // Keep the speaking state across queued chunks; return to listening only
+    // after Gemini completes the turn and the final audio chunk has played.
+    if (audioTurnCompleteRef.current) schedulePlaybackIdle();
+  }, [schedulePlaybackIdle]);
 
   const startMicrophone = useCallback(async () => {
     if (!("AudioWorkletNode" in window) || !("audioWorklet" in AudioContext.prototype)) {
@@ -231,7 +262,13 @@ export default function JaRobotLive() {
               if (part.text) appendMessage("assistant", part.text);
             }
             if (serverContent.turnComplete && sessionRef.current) {
-              setState("listening");
+              audioTurnCompleteRef.current = true;
+              const playbackContext = playbackContextRef.current;
+              if (playbackContext && nextPlaybackTimeRef.current > playbackContext.currentTime + 0.03) {
+                schedulePlaybackIdle();
+              } else {
+                setState("listening");
+              }
             }
           },
           onerror: event => {
@@ -263,7 +300,7 @@ export default function JaRobotLive() {
       setState("error");
       setNotice(error instanceof Error ? error.message : "Could not start JA Robot Live.");
     }
-  }, [appendMessage, playPcm, startMicrophone, stopAudioCapture]);
+  }, [appendMessage, playPcm, schedulePlaybackIdle, startMicrophone, stopAudioCapture]);
 
   const transcriptText = messages.map(message => {
     const speaker = message.role === "user" ? "YOU" : "JA ROBOT";
@@ -292,6 +329,9 @@ export default function JaRobotLive() {
     const clean = draft.trim();
     if (!clean || !sessionRef.current) return;
     appendMessage("user", clean);
+    audioTurnCompleteRef.current = false;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
     sessionRef.current.sendRealtimeInput({ text: clean });
     setDraft("");
     setState("thinking");
