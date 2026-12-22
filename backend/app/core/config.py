@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     app_name: str = "ጃJa AI API"
     api_v1_prefix: str = "/api/v1"
     web_origin: str = "http://localhost:3000"
+    web_origins: str | None = None
 
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
