@@ -109,6 +109,9 @@ export default function JaRobotLive() {
     for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
     const source = context.createBufferSource();
     source.buffer = audioBuffer;
+    // Slightly slow generated speech for a calmer, more natural pace.
+    // This also lowers pitch slightly; validate voice quality on the target device.
+    source.playbackRate.value = 0.9;
     source.connect(context.destination);
     const startAt = Math.max(context.currentTime + 0.02, nextPlaybackTimeRef.current);
     source.start(startAt);
@@ -304,7 +307,7 @@ export default function JaRobotLive() {
       <div className={"ja-robot-orb " + state}><AudioLines size={38}/></div>
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
-      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Firm</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 1.0×</span></div>
+      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 0.9×</span></div>
       <div className="ja-voice-actions">
         {state === "idle" || state === "error" ? <button className="ja-start-robot" onClick={() => void startRobot()}><Sparkles size={17}/> Start JA Robot</button> : <button className="ja-start-robot" disabled><AudioLines size={17}/> Live session active</button>}
         <button className="ja-stop-voice" onClick={stopRobot}><Square size={14}/> Stop</button>
