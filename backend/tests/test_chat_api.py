@@ -1,10 +1,14 @@
 """API tests for authenticated chat routing without live provider calls."""
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 import app.main as main
 from app.auth import get_current_user
 from app.main import app
+from app.models import Base, ChatMessage, Conversation
 from app.provider_router import ProviderName, ProviderRouter
 
 
@@ -22,6 +26,20 @@ def client():
         yield test_client
     app.dependency_overrides.clear()
     app.dependency_overrides.update(previous_overrides)
+
+
+@pytest.fixture
+def database(monkeypatch):
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    monkeypatch.setattr(main, "get_session_factory", lambda: factory)
+    yield factory
+    engine.dispose()
 
 
 def test_provider_list_excludes_unavailable_providers(client, monkeypatch):
@@ -49,4 +67,65 @@ def test_chat_uses_server_adapter_and_returns_selected_provider(client, monkeypa
         json={"message": "  Hello JAJa  ", "provider": "openai", "model": "test-model"},
     )
     assert response.status_code == 200
-    assert response.json() == {"provider": "openai", "message": "reply:Hello JAJa"}
+    assert response.json() == {
+        "provider": "openai",
+        "message": "reply:Hello JAJa",
+        "conversation_id": None,
+    }
+
+
+def test_chat_persists_user_and_assistant_messages_for_owned_conversation(
+    client, monkeypatch, database
+):
+    with database() as db:
+        conversation = Conversation(owner_uid="chat-test-user", title="Test chat")
+        db.add(conversation)
+        db.commit()
+        conversation_id = conversation.id
+
+    monkeypatch.setattr(
+        main,
+        "provider_router",
+        ProviderRouter(
+            environ={"OPENAI_API_KEY": "test-secret"},
+            adapters={ProviderName.OPENAI: FakeAdapter()},
+        ),
+    )
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "Hello", "conversation_id": conversation_id},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["conversation_id"] == conversation_id
+    with database() as db:
+        messages = list(db.scalars(
+            select(ChatMessage)
+            .where(ChatMessage.conversation_id == conversation_id)
+            .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
+        ).all())
+    assert [(message.role, message.content) for message in messages] == [
+        ("user", "Hello"),
+        ("assistant", "reply:Hello"),
+    ]
+
+
+def test_chat_cannot_use_another_users_conversation(client, monkeypatch, database):
+    with database() as db:
+        conversation = Conversation(owner_uid="someone-else", title="Private")
+        db.add(conversation)
+        db.commit()
+        conversation_id = conversation.id
+
+    class NeverCalledRouter:
+        async def generate(self, **kwargs):
+            pytest.fail("Provider must not be called for an unowned conversation")
+
+    monkeypatch.setattr(main, "provider_router", NeverCalledRouter())
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "Do not access", "conversation_id": conversation_id},
+    )
+    assert response.status_code == 404
+    with database() as db:
+        assert db.scalars(select(ChatMessage)).all() == []
