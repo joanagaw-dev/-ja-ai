@@ -85,7 +85,7 @@ async def generate(
 
             if provider == "anthropic":
                 model = model_override or settings.anthropic_model
-                system = "\\n\\n".join(m.content for m in messages if m.role == "system")
+                system = "\n\n".join(m.content for m in messages if m.role == "system")
                 conversation = [
                     {"role": m.role, "content": m.content}
                     for m in messages if m.role != "system"
@@ -124,7 +124,7 @@ async def generate(
                     })
             payload = {"contents": contents, "generationConfig": {"maxOutputTokens": max_tokens}}
             if system_parts:
-                payload["systemInstruction"] = {"parts": [{"text": "\\n\\n".join(system_parts)}]}
+                payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(system_parts)}]}
             response = await client.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 headers={"x-goog-api-key": settings.google_ai_api_key or ""},
