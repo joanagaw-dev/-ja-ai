@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Mapping, Protocol
 
 from app.gemini_adapter import GeminiAdapter
+from app.provider_errors import ProviderRoutingError
 
 
 class ProviderName(str, Enum):
@@ -49,10 +50,6 @@ class ProviderCredential:
 class ProviderAdapter(Protocol):
     async def generate(self, *, api_key: str, message: str, model: str | None) -> str:
         """Return one provider response without exposing credentials."""
-
-
-class ProviderRoutingError(RuntimeError):
-    """Safe, user-facing provider routing failure."""
 
 
 class ProviderRouter:
