@@ -5,6 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import { AudioLines, Bot, Download, FileText, Mic, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+type TaskType = "general" | "coding" | "reasoning" | "creative" | "electrical" | "industrial" | "cad" | "plc" | "network" | "cybersecurity" | "software" | "research";
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
@@ -26,7 +27,7 @@ function base64ToBytes(value: string) {
   return bytes;
 }
 
-export default function JaRobotLive() {
+export default function JaRobotLive({ taskType = "general" }: { taskType?: TaskType }) {
   const [state, setState] = useState<RobotState>("idle");
   const [notice, setNotice] = useState("Start JA Robot to connect securely to Gemini Live.");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
@@ -228,7 +229,7 @@ export default function JaRobotLive() {
       sessionRef.current = session;
       await startMicrophone();
       session.sendRealtimeInput({
-        text: "Greet the user now in Amharic using exactly this greeting, then invite them to speak: " + GREETING,
+        text: "For this voice conversation, prioritize the " + taskType + " domain. Give practical, accurate help in that domain, state assumptions, and clearly flag safety-critical work for qualified review. Then greet the user in Amharic using exactly this greeting and invite them to speak: " + GREETING,
       });
       setState("listening");
       setNotice("JA Robot is live and listening. Talk naturally; tap Stop to end the session.");
@@ -239,7 +240,7 @@ export default function JaRobotLive() {
       setState("error");
       setNotice(error instanceof Error ? error.message : "Could not start JA Robot Live.");
     }
-  }, [appendMessage, playPcm, startMicrophone, stopAudioCapture]);
+  }, [appendMessage, playPcm, startMicrophone, stopAudioCapture, taskType]);
 
   const transcriptText = messages.map(message => {
     const speaker = message.role === "user" ? "YOU" : "JA ROBOT";
