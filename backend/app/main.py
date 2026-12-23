@@ -7,12 +7,12 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user
 from app.database import get_db
 from app.models import ChatMessage, Conversation
-from app.provider_router import ProviderRouter, ProviderRoutingError
+from app.provider_router import ProviderRoutingError, build_default_router
 from app.schemas import (
     ChatRequest, ConversationCreate, ConversationRead, MessageCreate, MessageRead,
 )
 
-provider_router = ProviderRouter()
+provider_router = build_default_router()
 
 app = FastAPI(
     title="ጃJa AI API",
