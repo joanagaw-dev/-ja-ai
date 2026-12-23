@@ -5,8 +5,8 @@ FastAPI backend foundation for the ጃJa AI platform.
 ## Requirements
 
 - Python 3.11 or newer
-- pip
 - PostgreSQL for persistent environments
+- Firebase Admin Application Default Credentials / workload identity
 
 ## Local setup
 
@@ -24,7 +24,7 @@ On Windows PowerShell:
 .venv\\Scripts\\Activate.ps1
 ```
 
-Set server-side environment variables before starting the API. At minimum:
+Set server-side environment variables before starting the API:
 
 - `FIREBASE_PROJECT_ID`
 - `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`
@@ -32,20 +32,42 @@ Set server-side environment variables before starting the API. At minimum:
 
 Never commit credentials or provider API keys.
 
+## Database migrations
+
+From the `backend/` directory with `DATABASE_URL` configured:
+
+```bash
+alembic upgrade head
+```
+
+To create a future migration after changing SQLAlchemy models:
+
+```bash
+alembic revision --autogenerate -m "describe change"
+```
+
+Review generated migration scripts before applying them.
+
 ## Run
+
+From the repository root:
 
 ```bash
 uvicorn app.main:app --app-dir backend --reload
 ```
 
-- Health: `GET /health`
-- Current user: `GET /api/v1/auth/me`
-- Create conversation: `POST /api/v1/conversations`
-- List own conversations: `GET /api/v1/conversations`
-- Chat contract: `POST /api/v1/chat` (returns 503 until a server-side provider adapter is configured)
+## API routes
+
+- `GET /health`
+- `GET /api/v1/auth/me`
+- `POST /api/v1/conversations`
+- `GET /api/v1/conversations`
+- `POST /api/v1/conversations/{conversation_id}/messages`
+- `GET /api/v1/conversations/{conversation_id}/messages`
+- `POST /api/v1/chat` (returns 503 until server-side AI provider routing is implemented and configured)
 - API docs: `/docs`
 
-All conversation routes require a verified Firebase bearer token. Conversation queries are scoped to the token's verified UID. Database configuration is required for persistence. AI provider execution and message persistence are not yet enabled.
+All conversation and message routes require a verified Firebase bearer token. Data access is scoped to the token's verified UID. Message persistence stores user messages; AI assistant responses and provider execution are not yet implemented.
 
 ## Tests
 
