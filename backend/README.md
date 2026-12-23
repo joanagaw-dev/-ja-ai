@@ -1,11 +1,12 @@
 # JAJa AI Backend
 
-Initial FastAPI backend foundation.
+FastAPI backend foundation for the ጃJa AI platform.
 
 ## Requirements
 
 - Python 3.11 or newer
 - pip
+- PostgreSQL for persistent environments
 
 ## Local setup
 
@@ -17,36 +18,39 @@ source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
 ```
 
-On Windows PowerShell, activate with:
+On Windows PowerShell:
 
 ```powershell
 .venv\\Scripts\\Activate.ps1
 ```
 
-## Run the API
+Set server-side environment variables before starting the API. At minimum:
 
-From the repository root:
+- `FIREBASE_PROJECT_ID`
+- `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`
+- Firebase Admin Application Default Credentials / workload identity
+
+Never commit credentials or provider API keys.
+
+## Run
 
 ```bash
 uvicorn app.main:app --app-dir backend --reload
 ```
 
-Health check: `GET /health`
+- Health: `GET /health`
+- Current user: `GET /api/v1/auth/me`
+- Create conversation: `POST /api/v1/conversations`
+- List own conversations: `GET /api/v1/conversations`
+- Chat contract: `POST /api/v1/chat` (returns 503 until a server-side provider adapter is configured)
+- API docs: `/docs`
 
-Interactive API documentation: `/docs`
+All conversation routes require a verified Firebase bearer token. Conversation queries are scoped to the token's verified UID. Database configuration is required for persistence. AI provider execution and message persistence are not yet enabled.
 
-## Run tests
-
-From the repository root:
+## Tests
 
 ```bash
 pytest -q backend/tests
 ```
 
-## Security boundary
-
-This is only the API foundation. It does not yet implement authentication,
-database access, chat, provider routing, or agent execution. Do not add provider
-keys to source files or frontend environment variables. Provider credentials
-will be introduced later through server-side secret storage after security and
-budget controls are designed.
+Tests use an isolated in-memory SQLite database and mocked verified identity. They do not prove live Firebase or production PostgreSQL connectivity.
