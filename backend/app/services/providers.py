@@ -3,8 +3,6 @@ from fastapi import HTTPException
 
 from app.core.config import Settings
 from app.schemas.chat import ChatMessage, ProviderId, TaskType
-
-
 OPENAI_COMPATIBLE = {
     "openai": ("https://api.openai.com/v1", "openai_model", "openai_api_key"),
     "xai": ("https://api.x.ai/v1", "xai_model", "xai_api_key"),
