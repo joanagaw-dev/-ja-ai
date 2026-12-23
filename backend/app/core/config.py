@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     google_ai_api_key: str | None = None
     xai_api_key: str | None = None
     deepseek_api_key: str | None = None
+    openrouter_api_key: str | None = None
     tavily_api_key: str | None = None
 
     openai_model: str = "gpt-4.1-mini"
@@ -23,6 +24,7 @@ class Settings(BaseSettings):
     google_live_model: str = "gemini-3.8-live"
     xai_model: str = "grok-4.7"
     deepseek_model: str = "deepseek-chat"
+    openrouter_model: str = "openrouter/free"
 
     model_config = SettingsConfigDict(
         env_file=".env",
