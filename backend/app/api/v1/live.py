@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Header, HTTPException
 from google import genai
@@ -407,7 +407,7 @@ def create_live_token(origin: str | None = Header(default=None)) -> dict[str, st
     if not settings.google_ai_api_key:
         raise HTTPException(status_code=503, detail="Gemini API is not configured on the server.")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=30)
     new_session_expires_at = now + timedelta(minutes=1)
 
