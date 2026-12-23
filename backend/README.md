@@ -48,6 +48,23 @@ alembic revision --autogenerate -m "describe change"
 
 Review generated migration scripts before applying them.
 
+## AI provider routing foundation
+
+The server-side routing contract supports five provider identifiers:
+
+- `openai` — `OPENAI_API_KEY`
+- `anthropic` — `ANTHROPIC_API_KEY`
+- `gemini` — `GOOGLE_AI_API_KEY`
+- `grok` — `XAI_API_KEY`
+- `deepseek` — `DEEPSEEK_API_KEY`
+
+Set `DEFAULT_AI_PROVIDER=auto` for priority-based selection, or use one of the
+provider identifiers for manual selection. The router fails closed unless both
+a server-side key and a concrete server-side adapter are registered. This
+commit adds the provider contract and mocked tests only; it does not add live
+provider adapters, call paid APIs, or make the chat endpoint operational.
+Multi-model collaboration is a later stage.
+
 ## Run
 
 From the repository root:
@@ -64,10 +81,10 @@ uvicorn app.main:app --app-dir backend --reload
 - `GET /api/v1/conversations`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/messages`
-- `POST /api/v1/chat` (returns 503 until server-side AI provider routing is implemented and configured)
+- `POST /api/v1/chat` (returns 503 until live provider adapters and server configuration are complete)
 - API docs: `/docs`
 
-All conversation and message routes require a verified Firebase bearer token. Data access is scoped to the token's verified UID. Message persistence stores user messages; AI assistant responses and provider execution are not yet implemented.
+All conversation and message routes require a verified Firebase bearer token. Data access is scoped to the token's verified UID. Message persistence stores user messages; assistant responses and live provider execution are not yet implemented.
 
 ## Tests
 
@@ -75,4 +92,4 @@ All conversation and message routes require a verified Firebase bearer token. Da
 pytest -q backend/tests
 ```
 
-Tests use an isolated in-memory SQLite database and mocked verified identity. They do not prove live Firebase or production PostgreSQL connectivity.
+Tests use an isolated in-memory SQLite database and mocked identity/provider adapters. They do not prove live Firebase, production PostgreSQL, or live AI provider connectivity.
