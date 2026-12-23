@@ -54,4 +54,4 @@ DOMAIN_INSTRUCTIONS: dict[TaskType, str] = {
 
 
 def build_system_instruction(task_type: TaskType) -> str:
-    return f"{BASE_INSTRUCTIONS}\\n\\nDomain guidance: {DOMAIN_INSTRUCTIONS[task_type]}"
+    return f"{BASE_INSTRUCTIONS}\n\nDomain guidance: {DOMAIN_INSTRUCTIONS[task_type]}"
