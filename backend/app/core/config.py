@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     google_ai_api_key: str | None = None
     xai_api_key: str | None = None
     deepseek_api_key: str | None = None
+    tavily_api_key: str | None = None
 
     openai_model: str = "gpt-4.1-mini"
     anthropic_model: str = "claude-sonnet-4-5"
