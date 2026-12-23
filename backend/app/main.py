@@ -7,9 +7,12 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user
 from app.database import get_db
 from app.models import ChatMessage, Conversation
+from app.provider_router import ProviderRouter, ProviderRoutingError
 from app.schemas import (
     ChatRequest, ConversationCreate, ConversationRead, MessageCreate, MessageRead,
 )
+
+provider_router = ProviderRouter()
 
 app = FastAPI(
     title="ጃJa AI API",
@@ -126,12 +129,26 @@ def list_messages(
     return list(db.scalars(statement).all())
 
 
+@app.get("/api/v1/ai/providers", tags=["chat"])
+def list_ai_providers(claims: dict = Depends(get_current_user)):
+    """List only providers that have both a server key and a registered adapter."""
+    return {"providers": provider_router.available_providers()}
+
+
 @app.post("/api/v1/chat", tags=["chat"])
 async def chat(
     payload: ChatRequest,
     claims: dict = Depends(get_current_user),
 ):
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail="AI provider routing is not configured yet.",
-    )
+    try:
+        provider, response = await provider_router.generate(
+            message=payload.message.strip(),
+            requested=payload.provider,
+            model=payload.model,
+        )
+    except ProviderRoutingError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    return {"provider": provider.value, "message": response}
