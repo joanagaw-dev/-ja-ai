@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
-const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። ምን ልታዘዝ?";
+const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ዲጂታል ረዳት እና Digital Brand Ambassador ነኝ። ምን ልርዳህ?";
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = "";
@@ -83,9 +83,6 @@ export default function JaRobotLive() {
       const lastIndex = previous.length - 1;
       const last = previous[lastIndex];
       if (last?.role !== role) return [...previous, { role, content: clean }];
-
-      // Live transcription can arrive in small cumulative chunks. Replace a
-      // previous prefix instead of duplicating it; otherwise join readable text.
       if (clean.startsWith(last.content)) {
         return [...previous.slice(0, lastIndex), { role, content: clean }];
       }
@@ -109,9 +106,7 @@ export default function JaRobotLive() {
     for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
     const source = context.createBufferSource();
     source.buffer = audioBuffer;
-    // Slightly slow generated speech for a calmer, more natural pace.
-    // This also lowers pitch slightly; validate voice quality on the target device.
-    source.playbackRate.value = 0.9;
+    source.playbackRate.value = 1.0;
     source.connect(context.destination);
     const startAt = Math.max(context.currentTime + 0.02, nextPlaybackTimeRef.current);
     source.start(startAt);
@@ -136,15 +131,10 @@ export default function JaRobotLive() {
     await context.audioWorklet.addModule("/worklets/pcm-processor.js");
     await context.resume();
     if (stoppedRef.current) { media.getTracks().forEach(track => track.stop()); return; }
-
     const source = context.createMediaStreamSource(media);
     const processor = new AudioWorkletNode(context, "pcm-processor", {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [1],
-      channelCount: 1,
-      channelCountMode: "explicit",
-      channelInterpretation: "speakers",
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+      channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
       processorOptions: { targetSampleRate: 16000, chunkSize: 2048 },
     });
     const silentGain = context.createGain();
@@ -155,10 +145,7 @@ export default function JaRobotLive() {
       const session = sessionRef.current;
       if (!session || stoppedRef.current || !(event.data instanceof ArrayBuffer)) return;
       session.sendRealtimeInput({
-        audio: {
-          data: bytesToBase64(new Uint8Array(event.data)),
-          mimeType: "audio/pcm;rate=16000",
-        },
+        audio: { data: bytesToBase64(new Uint8Array(event.data)), mimeType: "audio/pcm;rate=16000" },
       });
     };
     processor.onprocessorerror = () => {
@@ -187,9 +174,7 @@ export default function JaRobotLive() {
     setNotice("Connecting securely to JA Robot Live...");
     try {
       const tokenResponse = await fetch(API_BASE.replace(/\/$/, "") + "/api/v1/live/token", {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        cache: "no-store",
+        method: "POST", headers: { Accept: "application/json" }, cache: "no-store",
       });
       if (!tokenResponse.ok) {
         const errorData = await tokenResponse.json().catch(() => ({}));
@@ -201,15 +186,10 @@ export default function JaRobotLive() {
       const session = await ai.live.connect({
         model: tokenData.model,
         callbacks: {
-          onopen: () => {
-            setNotice("Gemini Live connected. Speak naturally in Amharic, English, or both.");
-          },
+          onopen: () => setNotice("Gemini Live connected. Speak naturally in Amharic, English, or both."),
           onmessage: message => {
             const serverContent = message.serverContent;
             if (!serverContent) return;
-            // Gemini Live can emit interim input transcription while the user
-            // is speaking, followed by finalized input/output transcription.
-            // Read both interim and final events so text appears during the turn.
             const liveContent = serverContent as typeof serverContent & {
               interimInputTranscription?: { text?: string };
               input_transcription?: { text?: string };
@@ -218,10 +198,8 @@ export default function JaRobotLive() {
             };
             const interimInput = liveContent.interimInputTranscription?.text
               ?? liveContent.interim_input_transcription?.text;
-            const inputText = liveContent.inputTranscription?.text
-              ?? liveContent.input_transcription?.text;
-            const outputText = liveContent.outputTranscription?.text
-              ?? liveContent.output_transcription?.text;
+            const inputText = liveContent.inputTranscription?.text ?? liveContent.input_transcription?.text;
+            const outputText = liveContent.outputTranscription?.text ?? liveContent.output_transcription?.text;
             if (interimInput) appendMessage("user", interimInput);
             if (inputText) appendMessage("user", inputText);
             if (outputText) appendMessage("assistant", outputText);
@@ -230,9 +208,7 @@ export default function JaRobotLive() {
               if (part.inlineData?.data) void playPcm(part.inlineData.data, part.inlineData.mimeType);
               if (part.text) appendMessage("assistant", part.text);
             }
-            if (serverContent.turnComplete && sessionRef.current) {
-              setState("listening");
-            }
+            if (serverContent.turnComplete && sessionRef.current) setState("listening");
           },
           onerror: event => {
             setState("error");
@@ -284,9 +260,7 @@ export default function JaRobotLive() {
     URL.revokeObjectURL(url);
   }, [messages.length, transcriptText]);
 
-  const printTranscript = useCallback(() => {
-    if (messages.length) window.print();
-  }, [messages.length]);
+  const printTranscript = useCallback(() => { if (messages.length) window.print(); }, [messages.length]);
 
   const sendText = useCallback(() => {
     const clean = draft.trim();
@@ -307,7 +281,7 @@ export default function JaRobotLive() {
       <div className={"ja-robot-orb " + state}><AudioLines size={38}/></div>
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
-      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 0.9×</span></div>
+      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 1.0×</span></div>
       <div className="ja-voice-actions">
         {state === "idle" || state === "error" ? <button className="ja-start-robot" onClick={() => void startRobot()}><Sparkles size={17}/> Start JA Robot</button> : <button className="ja-start-robot" disabled><AudioLines size={17}/> Live session active</button>}
         <button className="ja-stop-voice" onClick={stopRobot}><Square size={14}/> Stop</button>
