@@ -1,11 +1,11 @@
-"""FastAPI application entry point for JAJa AI."""
+""""FastAPI application entry point for JAJa AI."""
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
-from app.database import get_db
+from app.database import get_db, get_session_factory
 from app.models import ChatMessage, Conversation
 from app.provider_router import ProviderRoutingError, build_default_router
 from app.schemas import (
@@ -140,15 +140,53 @@ async def chat(
     payload: ChatRequest,
     claims: dict = Depends(get_current_user),
 ):
+    """Generate a reply; persist both turns when a conversation ID is supplied."""
+    db = None
+    conversation = None
+    if payload.conversation_id:
+        # Open a database session only for callers requesting conversation persistence.
+        db = get_session_factory()()
+        conversation = db.scalar(
+            select(Conversation).where(
+                Conversation.id == payload.conversation_id,
+                Conversation.owner_uid == claims["uid"],
+            )
+        )
+        if conversation is None:
+            db.close()
+            raise HTTPException(status_code=404, detail="Conversation not found.")
+        db.add(ChatMessage(
+            conversation_id=conversation.id,
+            role="user",
+            content=payload.message.strip(),
+        ))
+
     try:
         provider, response = await provider_router.generate(
             message=payload.message.strip(),
             requested=payload.provider,
             model=payload.model,
         )
+        if db is not None and conversation is not None:
+            db.add(ChatMessage(
+                conversation_id=conversation.id,
+                role="assistant",
+                content=response,
+            ))
+            db.commit()
     except ProviderRoutingError as exc:
+        if db is not None:
+            db.rollback()
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
-    return {"provider": provider.value, "message": response}
+    finally:
+        if db is not None:
+            db.close()
+
+    return {
+        "provider": provider.value,
+        "message": response,
+        "conversation_id": payload.conversation_id,
+    }
