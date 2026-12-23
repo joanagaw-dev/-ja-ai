@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import JaRobotLive from "../components/ja-robot-live";
 import {
   MessageSquare, House, Boxes, Bot, Clapperboard, Folder, ChartNoAxesColumn,
-  Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight, AudioLines, Volume2, VolumeX, Square, Sparkles
+  Settings, LogOut, Sun, Bell, Paperclip, Mic, Send, Plus, Menu, X, ChevronRight
 } from "lucide-react";
 
 const projects = [
@@ -23,9 +23,29 @@ const items = [
   { label: "Settings", icon: Settings, arrow: true },
 ];
 
+type TaskType =
+  | "general" | "coding" | "reasoning" | "creative" | "electrical"
+  | "industrial" | "cad" | "plc" | "network" | "cybersecurity" | "software" | "research";
+
+const taskOptions: Array<{ value: TaskType; label: string }> = [
+  { value: "general", label: "General AI" },
+  { value: "electrical", label: "Electrical Design" },
+  { value: "industrial", label: "Industrial Engineering" },
+  { value: "cad", label: "AutoCAD / SolidWorks" },
+  { value: "plc", label: "PLC & Automation" },
+  { value: "network", label: "Network Design" },
+  { value: "cybersecurity", label: "Cybersecurity" },
+  { value: "software", label: "Software & Web Development" },
+  { value: "coding", label: "Coding" },
+  { value: "research", label: "Research" },
+  { value: "reasoning", label: "Reasoning" },
+  { value: "creative", label: "Creative Work" },
+];
+
 export default function Home() {
   const [active, setActive] = useState("New Chat");
   const [prompt, setPrompt] = useState("");
+  const [taskType, setTaskType] = useState<TaskType>("general");
   const [menuOpen, setMenuOpen] = useState(false);
   const [voiceState, setVoiceState] = useState("idle");
   const [voiceNotice, setVoiceNotice] = useState("Start JA Robot to begin. Browser speech support varies by device.");
@@ -67,7 +87,7 @@ export default function Home() {
     try {
       const response = await fetch(base.replace(/\/$/, "") + "/api/v1/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "auto", task_type: "general", messages: [{ role: "user", content: clean }] })
+        body: JSON.stringify({ provider: "auto", task_type: taskType, messages: [{ role: "user", content: clean }] })
       });
       if (!response.ok) throw new Error("Backend HTTP " + response.status);
       const data = await response.json();
@@ -132,7 +152,7 @@ export default function Home() {
           <div className="ja-brand-name"><span>JA</span> AI</div>
           <button className="ja-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button>
         </div>
-        <button className={`ja-new-chat ${active === "New Chat" ? "selected" : ""}`} onClick={() => { setActive("New Chat"); setPrompt(""); setMenuOpen(false); }}>
+        <button className={`ja-new-chat ${active === "New Chat" ? "selected" : ""}`} onClick={() => { setActive("New Chat"); setPrompt(""); setMessages([]); setMenuOpen(false); }}>
           <MessageSquare size={19} fill="currentColor"/> <span>New Chat</span>
         </button>
         <nav className="ja-nav">
