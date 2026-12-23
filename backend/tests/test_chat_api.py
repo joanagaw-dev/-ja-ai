@@ -6,15 +6,17 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_frontend_chat_contract_returns_content(monkeypatch) -> None:
+def test_frontend_chat_contract_returns_content_and_domain_instruction(monkeypatch) -> None:
     def fake_select_provider(settings, requested, task_type):
         assert requested == "auto"
-        assert task_type == "general"
+        assert task_type == "electrical"
         return "openai", "auto"
 
     async def fake_generate(**kwargs):
         assert kwargs["provider"] == "openai"
-        assert kwargs["messages"][0].content == "Hello JA Robot"
+        assert kwargs["messages"][0].role == "system"
+        assert "electrical engineering assistant" in kwargs["messages"][0].content
+        assert kwargs["messages"][1].content == "Hello JA Robot"
         return "Hello! How can I help?", "test-model"
 
     monkeypatch.setattr(chat_route, "select_provider", fake_select_provider)
@@ -24,7 +26,7 @@ def test_frontend_chat_contract_returns_content(monkeypatch) -> None:
         "/api/v1/chat",
         json={
             "provider": "auto",
-            "task_type": "general",
+            "task_type": "electrical",
             "messages": [{"role": "user", "content": "Hello JA Robot"}],
         },
     )
