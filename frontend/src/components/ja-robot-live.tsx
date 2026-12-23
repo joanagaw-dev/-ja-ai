@@ -30,6 +30,7 @@ export default function JaRobotLive() {
   const [state, setState] = useState<RobotState>("idle");
   const [notice, setNotice] = useState("Start JA Robot to connect securely to Gemini Live.");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceSpeed, setVoiceSpeed] = useState(0.9);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const sessionRef = useRef<any>(null);
@@ -143,7 +144,7 @@ export default function JaRobotLive() {
     source.buffer = audioBuffer;
     // Slightly slow generated speech for a calmer, more natural pace.
     // This also lowers pitch slightly; validate voice quality on the target device.
-    source.playbackRate.value = 0.9;
+    source.playbackRate.value = voiceSpeed;
     source.connect(context.destination);
     const startAt = Math.max(context.currentTime + 0.02, nextPlaybackTimeRef.current);
     source.start(startAt);
@@ -151,7 +152,7 @@ export default function JaRobotLive() {
     // Keep the speaking state across queued chunks; return to listening only
     // after Gemini completes the turn and the final audio chunk has played.
     if (audioTurnCompleteRef.current) schedulePlaybackIdle();
-  }, [schedulePlaybackIdle]);
+  }, [schedulePlaybackIdle, voiceSpeed]);
 
   const startMicrophone = useCallback(async () => {
     if (!("AudioWorkletNode" in window) || !("audioWorklet" in AudioContext.prototype)) {
@@ -378,7 +379,13 @@ export default function JaRobotLive() {
       </div>
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
-      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 0.9×</span></div>
+      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> {voiceSpeed.toFixed(1)}×</span></div>
+      <div className="ja-speed-controls" aria-label="Speech speed controls">
+        <button type="button" onClick={() => setVoiceSpeed(value => Math.max(0.7, Math.round((value - 0.1) * 10) / 10))} disabled={voiceSpeed <= 0.7} aria-label="Decrease speech speed">−</button>
+        <span>{voiceSpeed.toFixed(1)}×</span>
+        <button type="button" onClick={() => setVoiceSpeed(value => Math.min(1.5, Math.round((value + 0.1) * 10) / 10))} disabled={voiceSpeed >= 1.5} aria-label="Increase speech speed">+</button>
+        <button type="button" onClick={() => setVoiceSpeed(0.9)} aria-label="Reset speech speed">Reset</button>
+      </div>
       <div className="ja-voice-actions">
         {state === "idle" || state === "error" ? <button className="ja-start-robot" onClick={() => void startRobot()}><Sparkles size={17}/> Start JA Robot</button> : <button className="ja-start-robot" disabled><AudioLines size={17}/> Live session active</button>}
         <button className="ja-stop-voice" onClick={stopRobot}><Square size={14}/> Stop</button>
