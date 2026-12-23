@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
-const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። ምን ልታዘዝ?";
+const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI Digital Brand Ambassador ነኝ። JA የBrand ስም ነው፤ AI ማለት Artificial Intelligence ማለት ነው። ምን ልታዘዝ?";
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = "";
@@ -30,6 +30,7 @@ export default function JaRobotLive() {
   const [state, setState] = useState<RobotState>("idle");
   const [notice, setNotice] = useState("Start JA Robot to connect securely to Gemini Live.");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceSpeed, setVoiceSpeed] = useState(1.0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const sessionRef = useRef<any>(null);
@@ -39,8 +40,28 @@ export default function JaRobotLive() {
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const playbackContextRef = useRef<AudioContext | null>(null);
   const nextPlaybackTimeRef = useRef(0);
+  const playbackEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioTurnCompleteRef = useRef(false);
   const stoppedRef = useRef(false);
   const voiceEnabledRef = useRef(true);
+
+  const schedulePlaybackIdle = useCallback(() => {
+    const context = playbackContextRef.current;
+    if (!context || !audioTurnCompleteRef.current) return;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    const remainingMs = Math.max(0, (nextPlaybackTimeRef.current - context.currentTime) * 1000) + 80;
+    playbackEndTimerRef.current = setTimeout(() => {
+      playbackEndTimerRef.current = null;
+      if (
+        sessionRef.current &&
+        !stoppedRef.current &&
+        audioTurnCompleteRef.current &&
+        context.currentTime >= nextPlaybackTimeRef.current - 0.04
+      ) {
+        setState("listening");
+      }
+    }, remainingMs);
+  }, []);
 
   useEffect(() => { voiceEnabledRef.current = voiceEnabled; }, [voiceEnabled]);
 
@@ -62,6 +83,9 @@ export default function JaRobotLive() {
     stopAudioCapture();
     try { sessionRef.current?.close(); } catch {}
     sessionRef.current = null;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    audioTurnCompleteRef.current = false;
     void playbackContextRef.current?.close();
     playbackContextRef.current = null;
     nextPlaybackTimeRef.current = 0;
@@ -73,6 +97,9 @@ export default function JaRobotLive() {
     stoppedRef.current = true;
     stopAudioCapture();
     try { sessionRef.current?.close(); } catch {}
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    audioTurnCompleteRef.current = false;
     void playbackContextRef.current?.close();
   }, [stopAudioCapture]);
 
@@ -97,6 +124,12 @@ export default function JaRobotLive() {
 
   const playPcm = useCallback(async (base64: string, mimeType?: string) => {
     if (!voiceEnabledRef.current) return;
+    // Mark audio active before awaiting AudioContext.resume(), so a fast
+    // turnComplete event cannot switch the robot back to listening too early.
+    audioTurnCompleteRef.current = false;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
+    setState("speaking");
     const sampleRateMatch = mimeType?.match(/rate=(\d+)/);
     const sampleRate = sampleRateMatch ? Number(sampleRateMatch[1]) : 24000;
     const context = playbackContextRef.current ?? new AudioContext();
@@ -111,16 +144,15 @@ export default function JaRobotLive() {
     source.buffer = audioBuffer;
     // Slightly slow generated speech for a calmer, more natural pace.
     // This also lowers pitch slightly; validate voice quality on the target device.
-    source.playbackRate.value = 0.9;
+    source.playbackRate.value = voiceSpeed;
     source.connect(context.destination);
     const startAt = Math.max(context.currentTime + 0.02, nextPlaybackTimeRef.current);
     source.start(startAt);
     nextPlaybackTimeRef.current = startAt + audioBuffer.duration;
-    setState("speaking");
-    source.onended = () => {
-      if (sessionRef.current && !stoppedRef.current) setState("listening");
-    };
-  }, []);
+    // Keep the speaking state across queued chunks; return to listening only
+    // after Gemini completes the turn and the final audio chunk has played.
+    if (audioTurnCompleteRef.current) schedulePlaybackIdle();
+  }, [schedulePlaybackIdle, voiceSpeed]);
 
   const startMicrophone = useCallback(async () => {
     if (!("AudioWorkletNode" in window) || !("audioWorklet" in AudioContext.prototype)) {
@@ -231,7 +263,13 @@ export default function JaRobotLive() {
               if (part.text) appendMessage("assistant", part.text);
             }
             if (serverContent.turnComplete && sessionRef.current) {
-              setState("listening");
+              audioTurnCompleteRef.current = true;
+              const playbackContext = playbackContextRef.current;
+              if (playbackContext && nextPlaybackTimeRef.current > playbackContext.currentTime + 0.03) {
+                schedulePlaybackIdle();
+              } else {
+                setState("listening");
+              }
             }
           },
           onerror: event => {
@@ -263,7 +301,7 @@ export default function JaRobotLive() {
       setState("error");
       setNotice(error instanceof Error ? error.message : "Could not start JA Robot Live.");
     }
-  }, [appendMessage, playPcm, startMicrophone, stopAudioCapture]);
+  }, [appendMessage, playPcm, schedulePlaybackIdle, startMicrophone, stopAudioCapture]);
 
   const transcriptText = messages.map(message => {
     const speaker = message.role === "user" ? "YOU" : "JA ROBOT";
@@ -292,6 +330,9 @@ export default function JaRobotLive() {
     const clean = draft.trim();
     if (!clean || !sessionRef.current) return;
     appendMessage("user", clean);
+    audioTurnCompleteRef.current = false;
+    if (playbackEndTimerRef.current) clearTimeout(playbackEndTimerRef.current);
+    playbackEndTimerRef.current = null;
     sessionRef.current.sendRealtimeInput({ text: clean });
     setDraft("");
     setState("thinking");
@@ -304,10 +345,47 @@ export default function JaRobotLive() {
         <div><span>CONVERSATIONAL INTELLIGENCE</span><h1>JA Robot</h1><p>Your voice-first AI companion</p></div>
         <b className="ja-backend-label">GEMINI LIVE</b>
       </div>
-      <div className={"ja-robot-orb " + state}><AudioLines size={38}/></div>
+      <div className={"ja-robot-stage " + state} role="img" aria-label={"JA Robot " + state}>
+        <div className="ja-robot-aura"/>
+        <div className="ja-robot-orbit ja-robot-orbit-one"><i/></div>
+        <div className="ja-robot-orbit ja-robot-orbit-two"><i/></div>
+        <svg className="ja-robot-character" viewBox="0 0 260 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="jaBotShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f5fbff"/><stop offset=".28" stopColor="#8fa9bd"/><stop offset=".62" stopColor="#263e55"/><stop offset="1" stopColor="#0a1727"/></linearGradient>
+            <linearGradient id="jaBotFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#142d45"/><stop offset="1" stopColor="#050d18"/></linearGradient>
+            <linearGradient id="jaBotGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0a3"/><stop offset=".5" stopColor="#d5a52d"/><stop offset="1" stopColor="#795016"/></linearGradient>
+            <filter id="jaBotGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="130" cy="222" rx="67" ry="9" fill="#168bff" opacity=".22"/>
+          <path d="M88 176 Q130 157 172 176 L185 217 Q130 238 75 217Z" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M104 180 Q130 170 156 180 L164 210 Q130 223 96 210Z" fill="#10263a" stroke="#5b91b7" strokeWidth="2"/>
+          <path d="M113 187 L130 194 L147 187" fill="none" stroke="#56c7ff" strokeWidth="3" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <rect x="55" y="72" width="150" height="116" rx="38" fill="url(#jaBotShell)" stroke="url(#jaBotGold)" strokeWidth="4"/>
+          <rect x="66" y="84" width="128" height="91" rx="29" fill="url(#jaBotFace)" stroke="#5b7891" strokeWidth="2"/>
+          <path d="M55 112 L42 122 L48 151 L65 155" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M205 112 L218 122 L212 151 L195 155" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <circle cx="51" cy="137" r="7" fill="#39baff" filter="url(#jaBotGlow)"/>
+          <circle cx="209" cy="137" r="7" fill="#39baff" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-eye ja-robot-eye-left" d="M91 123 Q104 108 117 123" fill="none" stroke="#8de5ff" strokeWidth="7" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-eye ja-robot-eye-right" d="M143 123 Q156 108 169 123" fill="none" stroke="#8de5ff" strokeWidth="7" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path className="ja-robot-mouth" d="M111 151 Q130 161 149 151" fill="none" stroke="#e5bd53" strokeWidth="4" strokeLinecap="round" filter="url(#jaBotGlow)"/>
+          <path d="M105 74 L105 57 Q130 43 155 57 L155 74" fill="url(#jaBotShell)" stroke="#d4b14d" strokeWidth="3"/>
+          <path d="M130 58 L130 35" stroke="#d4b14d" strokeWidth="4" strokeLinecap="round"/>
+          <circle cx="130" cy="28" r="10" fill="#e8c55b" stroke="#fff0a3" strokeWidth="3" filter="url(#jaBotGlow)"/>
+          <path d="M92 91 Q130 78 168 91" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+        <div className="ja-robot-stage-label">{state === "idle" ? "READY TO CONNECT" : state === "connecting" ? "CONNECTING" : state === "listening" ? "I'M LISTENING" : state === "speaking" ? "SPEAKING" : state === "thinking" ? "THINKING" : "NEEDS ATTENTION"}</div>
+        <div className="ja-robot-wave" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>
+      </div>
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
-      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 0.9×</span></div>
+      <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> {voiceSpeed.toFixed(1)}×</span></div>
+      <div className="ja-speed-controls" aria-label="Speech speed controls">
+        <button type="button" onClick={() => setVoiceSpeed(value => Math.max(0.7, Math.round((value - 0.1) * 10) / 10))} disabled={voiceSpeed <= 0.7} aria-label="Decrease speech speed">−</button>
+        <span>{voiceSpeed.toFixed(1)}×</span>
+        <button type="button" onClick={() => setVoiceSpeed(value => Math.min(1.5, Math.round((value + 0.1) * 10) / 10))} disabled={voiceSpeed >= 1.5} aria-label="Increase speech speed">+</button>
+        <button type="button" onClick={() => setVoiceSpeed(1.0)} aria-label="Reset speech speed">Reset</button>
+      </div>
       <div className="ja-voice-actions">
         {state === "idle" || state === "error" ? <button className="ja-start-robot" onClick={() => void startRobot()}><Sparkles size={17}/> Start JA Robot</button> : <button className="ja-start-robot" disabled><AudioLines size={17}/> Live session active</button>}
         <button className="ja-stop-voice" onClick={stopRobot}><Square size={14}/> Stop</button>
