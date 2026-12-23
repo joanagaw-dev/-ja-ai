@@ -12,11 +12,22 @@ OPENAI_COMPATIBLE = {
     "openrouter": ("https://openrouter.ai/api/v1", "openrouter_model", "openrouter_api_key"),
 }
 
+GENERAL_ORDER: tuple[ProviderId, ...] = (
+    "openai", "google", "anthropic", "deepseek", "openrouter", "xai"
+)
 AUTO_ORDER: dict[TaskType, tuple[ProviderId, ...]] = {
-    "general": ("openai", "google", "anthropic", "deepseek", "openrouter", "xai"),
+    "general": GENERAL_ORDER,
     "coding": ("deepseek", "openai", "openrouter", "xai", "anthropic", "google"),
     "reasoning": ("anthropic", "openai", "deepseek", "openrouter", "google", "xai"),
     "creative": ("openai", "google", "anthropic", "openrouter", "xai", "deepseek"),
+    "electrical": ("openai", "anthropic", "google", "deepseek", "openrouter", "xai"),
+    "industrial": ("openai", "anthropic", "google", "deepseek", "openrouter", "xai"),
+    "cad": ("openai", "anthropic", "google", "deepseek", "openrouter", "xai"),
+    "plc": ("openai", "deepseek", "anthropic", "google", "openrouter", "xai"),
+    "network": ("openai", "deepseek", "anthropic", "google", "openrouter", "xai"),
+    "cybersecurity": ("openai", "anthropic", "deepseek", "google", "openrouter", "xai"),
+    "software": ("deepseek", "openai", "anthropic", "google", "openrouter", "xai"),
+    "research": ("openai", "anthropic", "google", "deepseek", "openrouter", "xai"),
 }
 
 
@@ -126,7 +137,6 @@ async def generate(
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="AI provider request timed out.") from exc
     except httpx.HTTPStatusError as exc:
-        # Do not expose provider response bodies, which may contain sensitive diagnostics.
         raise HTTPException(
             status_code=502, detail=f"AI provider returned HTTP {exc.response.status_code}."
         ) from exc
