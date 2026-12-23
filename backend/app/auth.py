@@ -8,6 +8,7 @@ from firebase_admin import auth as firebase_auth
 from firebase_admin import exceptions as firebase_exceptions
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from google.auth.exceptions import GoogleAuthError
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -25,7 +26,20 @@ def verify_firebase_token(token: str) -> dict[str, Any]:
         try:
             app = firebase_admin.get_app()
         except ValueError:
-            app = firebase_admin.initialize_app(options={"projectId": project_id})
+            try:
+                app = firebase_admin.initialize_app(options={"projectId": project_id})
+            except (firebase_exceptions.FirebaseError, GoogleAuthError, ValueError):
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Authentication credentials are unavailable.",
+                ) from None
+
+        if app.project_id != project_id:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Authentication project configuration mismatch.",
+            )
+
         return firebase_auth.verify_id_token(token, app=app, check_revoked=True)
     except (firebase_exceptions.FirebaseError, ValueError):
         raise HTTPException(
