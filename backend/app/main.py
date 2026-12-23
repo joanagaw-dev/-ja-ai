@@ -20,6 +20,7 @@ allowed_origins.update(
         "https://ja-k1mb8hst9-joanagaw-devs-projects.vercel.app",
         "https://ja-ai-git-feature-ja-robot-3d-animation-joanagaw-devs-projects.vercel.app",
         "https://ja-duet210dp-joanagaw-devs-projects.vercel.app",
+        "https://ja-el80d1tta-joanagaw-devs-projects.vercel.app",
     }
 )
 
