@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Mapping, Protocol
 
+from app.gemini_adapter import GeminiAdapter
+
 
 class ProviderName(str, Enum):
     OPENAI = "openai"
@@ -106,3 +108,18 @@ class ProviderRouter:
             api_key=self._keys[provider], message=message, model=model
         )
         return provider, response
+
+
+
+def build_default_router(
+    *, environ: Mapping[str, str] | None = None
+) -> ProviderRouter:
+    """Build the production router with only configured, implemented adapters."""
+    env = os.environ if environ is None else environ
+    adapters: dict[ProviderName, ProviderAdapter] = {}
+    if env.get(ENV_KEYS[ProviderName.GEMINI], "").strip():
+        adapters[ProviderName.GEMINI] = GeminiAdapter(
+            default_model=env.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+            or "gemini-2.5-flash"
+        )
+    return ProviderRouter(environ=env, adapters=adapters)
