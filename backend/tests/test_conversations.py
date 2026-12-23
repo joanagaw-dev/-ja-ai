@@ -1,4 +1,4 @@
-"""Tests for authenticated conversation persistence."""
+"""Tests for authenticated conversation and message persistence."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -47,6 +47,33 @@ def test_create_and_list_only_own_conversations(client):
     listed = client.get("/api/v1/conversations")
     assert listed.status_code == 200
     assert [item["id"] for item in listed.json()] == [conversation_id]
+
+
+def test_create_and_list_messages(client):
+    conversation = client.post("/api/v1/conversations", json={}).json()
+    conversation_id = conversation["id"]
+
+    created = client.post(
+        f"/api/v1/conversations/{conversation_id}/messages",
+        json={"content": "Hello JAJa"},
+    )
+    assert created.status_code == 201
+    assert created.json()["role"] == "user"
+    assert created.json()["content"] == "Hello JAJa"
+
+    listed = client.get(f"/api/v1/conversations/{conversation_id}/messages")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+    assert listed.json()[0]["content"] == "Hello JAJa"
+
+
+def test_cannot_access_another_users_conversation(client):
+    conversation = client.post("/api/v1/conversations", json={}).json()
+    conversation_id = conversation["id"]
+
+    app.dependency_overrides[get_current_user] = lambda: {"uid": "user-b"}
+    response = client.get(f"/api/v1/conversations/{conversation_id}/messages")
+    assert response.status_code == 404
 
 
 def test_conversations_require_authentication():
