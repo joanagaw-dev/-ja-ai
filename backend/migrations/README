@@ -1,0 +1,1 @@
+Alembic migration scripts for the JAJa AI backend. Run from backend/: alembic upgrade head
