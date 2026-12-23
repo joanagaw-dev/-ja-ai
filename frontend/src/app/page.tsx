@@ -186,7 +186,7 @@ export default function Home() {
           <div className="ja-center-glow"/>
         </div>
 
-        <JaRobotLive />
+        <JaRobotLive taskType={taskType} />
         {messages.length > 0 && (
           <div className="ja-chat-log" aria-live="polite">
             {messages.map((message, index) => (
