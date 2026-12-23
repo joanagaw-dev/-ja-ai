@@ -26,7 +26,7 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="API foundation for the ጃJa AI platform.",
-    docs_url="/docs" if settings.app_env != "production" else None,
+    docs_url="/docs",
     redoc_url=None,
 )
 
