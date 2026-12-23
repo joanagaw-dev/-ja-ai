@@ -73,7 +73,8 @@ export default function Home() {
     const clean = text.trim();
     if (!clean) return;
     setPrompt("");
-    setMessages(previous => [...previous, { role: "user", content: clean }]);
+    const conversation = [...messages, { role: "user", content: clean }].slice(-20);
+    setMessages(conversation);
     setVoiceState("thinking");
     const base = process.env.NEXT_PUBLIC_JA_API_URL;
     if (!base) {
@@ -87,7 +88,7 @@ export default function Home() {
     try {
       const response = await fetch(base.replace(/\/$/, "") + "/api/v1/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "auto", task_type: taskType, messages: [{ role: "user", content: clean }] })
+        body: JSON.stringify({ provider: "auto", task_type: taskType, messages: conversation })
       });
       if (!response.ok) throw new Error("Backend HTTP " + response.status);
       const data = await response.json();
