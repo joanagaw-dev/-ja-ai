@@ -5,7 +5,7 @@ import re
 
 import httpx
 
-from app.provider_router import ProviderRoutingError
+from app.provider_errors import ProviderRoutingError
 
 
 class GeminiAdapter:
