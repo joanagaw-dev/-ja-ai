@@ -8,7 +8,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
-const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። ምን ልታዘዝ?";
+const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI Digital Brand Ambassador ነኝ። JA የBrand ስም ነው፤ AI ማለት Artificial Intelligence ማለት ነው። ምን ልታዘዝ?";
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = "";
@@ -30,7 +30,7 @@ export default function JaRobotLive() {
   const [state, setState] = useState<RobotState>("idle");
   const [notice, setNotice] = useState("Start JA Robot to connect securely to Gemini Live.");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [voiceSpeed, setVoiceSpeed] = useState(0.9);
+  const [voiceSpeed, setVoiceSpeed] = useState(1.0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const sessionRef = useRef<any>(null);
@@ -384,7 +384,7 @@ export default function JaRobotLive() {
         <button type="button" onClick={() => setVoiceSpeed(value => Math.max(0.7, Math.round((value - 0.1) * 10) / 10))} disabled={voiceSpeed <= 0.7} aria-label="Decrease speech speed">−</button>
         <span>{voiceSpeed.toFixed(1)}×</span>
         <button type="button" onClick={() => setVoiceSpeed(value => Math.min(1.5, Math.round((value + 0.1) * 10) / 10))} disabled={voiceSpeed >= 1.5} aria-label="Increase speech speed">+</button>
-        <button type="button" onClick={() => setVoiceSpeed(0.9)} aria-label="Reset speech speed">Reset</button>
+        <button type="button" onClick={() => setVoiceSpeed(1.0)} aria-label="Reset speech speed">Reset</button>
       </div>
       <div className="ja-voice-actions">
         {state === "idle" || state === "error" ? <button className="ja-start-robot" onClick={() => void startRobot()}><Sparkles size={17}/> Start JA Robot</button> : <button className="ja-start-robot" disabled><AudioLines size={17}/> Live session active</button>}
