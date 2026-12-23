@@ -1,7 +1,7 @@
 """Validated API schemas for conversations and chat requests."""
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ConversationCreate(BaseModel):
@@ -21,7 +21,15 @@ class ChatRequest(BaseModel):
     conversation_id: str | None = None
 
 
-class ChatResponse(BaseModel):
+class MessageCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=12000)
+
+
+class MessageRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
     conversation_id: str
-    message: str
-    status: str
+    role: str
+    content: str
+    created_at: datetime
