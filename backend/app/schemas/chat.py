@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-ProviderId = Literal["openai", "anthropic", "google", "xai", "deepseek"]
+ProviderId = Literal["openai", "anthropic", "google", "xai", "deepseek", "openrouter"]
 TaskType = Literal["general", "coding", "reasoning", "creative"]
 
 
