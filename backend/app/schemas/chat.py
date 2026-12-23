@@ -4,7 +4,10 @@ from pydantic import BaseModel, Field
 
 
 ProviderId = Literal["openai", "anthropic", "google", "xai", "deepseek", "openrouter"]
-TaskType = Literal["general", "coding", "reasoning", "creative"]
+TaskType = Literal[
+    "general", "coding", "reasoning", "creative", "electrical", "industrial",
+    "cad", "plc", "network", "cybersecurity", "software", "research",
+]
 
 
 class ChatMessage(BaseModel):
