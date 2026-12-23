@@ -6,25 +6,25 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.models import Conversation
-from app.schemas import ChatRequest, ConversationCreate, ConversationRead
+from app.models import ChatMessage, Conversation
+from app.schemas import (
+    ChatRequest, ConversationCreate, ConversationRead, MessageCreate, MessageRead,
+)
 
 app = FastAPI(
     title="ጃJa AI API",
-    version="0.2.0",
-    description="Authenticated API and conversation persistence foundation for ጃJa AI.",
+    version="0.3.0",
+    description="Authenticated API and conversation/message persistence foundation for ጃJa AI.",
 )
 
 
 @app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
-    """Return a lightweight service health response."""
     return {"status": "ok", "service": "jaja-ai-api"}
 
 
 @app.get("/api/v1/auth/me", tags=["authentication"])
 async def current_user(claims: dict = Depends(get_current_user)) -> dict[str, str]:
-    """Return the identity established by a verified Firebase ID token."""
     return {"uid": claims["uid"]}
 
 
@@ -39,7 +39,6 @@ def create_conversation(
     claims: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Create a conversation owned by the authenticated Firebase user."""
     conversation = Conversation(owner_uid=claims["uid"], title=payload.title.strip())
     if not conversation.title:
         raise HTTPException(status_code=422, detail="Conversation title cannot be empty.")
@@ -58,7 +57,6 @@ def list_conversations(
     claims: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """List only conversations belonging to the authenticated user."""
     statement = (
         select(Conversation)
         .where(Conversation.owner_uid == claims["uid"])
@@ -68,12 +66,71 @@ def list_conversations(
     return list(db.scalars(statement).all())
 
 
+@app.post(
+    "/api/v1/conversations/{conversation_id}/messages",
+    response_model=MessageRead,
+    status_code=status.HTTP_201_CREATED,
+    tags=["messages"],
+)
+def create_message(
+    conversation_id: str,
+    payload: MessageCreate,
+    claims: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    conversation = db.scalar(
+        select(Conversation).where(
+            Conversation.id == conversation_id,
+            Conversation.owner_uid == claims["uid"],
+        )
+    )
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    message = ChatMessage(
+        conversation_id=conversation.id,
+        role="user",
+        content=payload.content.strip(),
+    )
+    if not message.content:
+        raise HTTPException(status_code=422, detail="Message cannot be empty.")
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+    return message
+
+
+@app.get(
+    "/api/v1/conversations/{conversation_id}/messages",
+    response_model=list[MessageRead],
+    tags=["messages"],
+)
+def list_messages(
+    conversation_id: str,
+    claims: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    conversation = db.scalar(
+        select(Conversation).where(
+            Conversation.id == conversation_id,
+            Conversation.owner_uid == claims["uid"],
+        )
+    )
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    statement = (
+        select(ChatMessage)
+        .where(ChatMessage.conversation_id == conversation.id)
+        .order_by(ChatMessage.created_at.asc())
+        .limit(500)
+    )
+    return list(db.scalars(statement).all())
+
+
 @app.post("/api/v1/chat", tags=["chat"])
 async def chat(
     payload: ChatRequest,
     claims: dict = Depends(get_current_user),
 ):
-    """Reserved authenticated chat contract; provider execution is not enabled yet."""
     raise HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         detail="AI provider routing is not configured yet.",
