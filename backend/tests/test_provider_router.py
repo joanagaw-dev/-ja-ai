@@ -1,4 +1,6 @@
 """Tests for secure provider selection without live provider calls."""
+import asyncio
+
 import pytest
 
 from app.provider_router import (
@@ -63,14 +65,13 @@ def test_auto_fails_closed_when_no_adapter_is_ready():
         router.select()
 
 
-@pytest.mark.asyncio
-async def test_generate_passes_secret_only_to_server_adapter():
+def test_generate_passes_secret_only_to_server_adapter():
     router = ProviderRouter(
         environ={"XAI_API_KEY": "server-secret"},
         adapters={ProviderName.GROK: FakeAdapter()},
     )
-    provider, response = await router.generate(
-        message="hello", requested="grok", model="grok-test"
+    provider, response = asyncio.run(
+        router.generate(message="hello", requested="grok", model="grok-test")
     )
     assert provider is ProviderName.GROK
     assert response == "grok-test: hello"
