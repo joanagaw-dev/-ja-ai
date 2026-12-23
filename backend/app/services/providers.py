@@ -9,13 +9,14 @@ OPENAI_COMPATIBLE = {
     "openai": ("https://api.openai.com/v1", "openai_model", "openai_api_key"),
     "xai": ("https://api.x.ai/v1", "xai_model", "xai_api_key"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek_model", "deepseek_api_key"),
+    "openrouter": ("https://openrouter.ai/api/v1", "openrouter_model", "openrouter_api_key"),
 }
 
 AUTO_ORDER: dict[TaskType, tuple[ProviderId, ...]] = {
-    "general": ("openai", "google", "anthropic", "xai", "deepseek"),
-    "coding": ("deepseek", "openai", "xai", "anthropic", "google"),
-    "reasoning": ("anthropic", "openai", "deepseek", "google", "xai"),
-    "creative": ("openai", "google", "anthropic", "xai", "deepseek"),
+    "general": ("openai", "google", "anthropic", "deepseek", "openrouter", "xai"),
+    "coding": ("deepseek", "openai", "openrouter", "xai", "anthropic", "google"),
+    "reasoning": ("anthropic", "openai", "deepseek", "openrouter", "google", "xai"),
+    "creative": ("openai", "google", "anthropic", "openrouter", "xai", "deepseek"),
 }
 
 
@@ -26,6 +27,7 @@ def configured(settings: Settings) -> dict[str, bool]:
         "google": bool(settings.google_ai_api_key),
         "xai": bool(settings.xai_api_key),
         "deepseek": bool(settings.deepseek_api_key),
+        "openrouter": bool(settings.openrouter_api_key),
     }
 
 
