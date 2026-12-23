@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import HTTPException
 
 from app.core.config import Settings
@@ -36,7 +38,7 @@ def test_openrouter_manual_selection_requires_key() -> None:
         raise AssertionError("Expected an HTTP 503 for an unconfigured OpenRouter key.")
 
 
-async def test_openrouter_chat_completion_uses_compatible_api(monkeypatch) -> None:
+def test_openrouter_chat_completion_uses_compatible_api(monkeypatch) -> None:
     settings = Settings(openrouter_api_key="test-secret")
     captured = {}
 
@@ -63,11 +65,13 @@ async def test_openrouter_chat_completion_uses_compatible_api(monkeypatch) -> No
 
     monkeypatch.setattr(providers.httpx, "AsyncClient", MockClient)
 
-    content, model = await providers.generate(
-        settings=settings,
-        provider="openrouter",
-        messages=[ChatMessage(role="user", content="Say hello")],
-        max_tokens=100,
+    content, model = asyncio.run(
+        providers.generate(
+            settings=settings,
+            provider="openrouter",
+            messages=[ChatMessage(role="user", content="Say hello")],
+            max_tokens=100,
+        )
     )
 
     assert captured["url"] == "https://openrouter.ai/api/v1/chat/completions"
