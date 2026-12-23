@@ -81,7 +81,7 @@ uvicorn app.main:app --app-dir backend --reload
 - `GET /api/v1/conversations`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/messages`
-- `POST /api/v1/chat` (returns 503 until live provider adapters and server configuration are complete)
+- `GET /api/v1/ai/providers` (authenticated; lists ready providers only)\n- `POST /api/v1/chat` (authenticated; returns 503 until a live provider adapter and server configuration are complete)
 - API docs: `/docs`
 
 All conversation and message routes require a verified Firebase bearer token. Data access is scoped to the token's verified UID. Message persistence stores user messages; assistant responses and live provider execution are not yet implemented.
