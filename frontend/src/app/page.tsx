@@ -187,7 +187,22 @@ export default function Home() {
         </div>
 
         <JaRobotLive />
+        {messages.length > 0 && (
+          <div className="ja-chat-log" aria-live="polite">
+            {messages.map((message, index) => (
+              <div className={"ja-chat-message " + message.role} key={index}>
+                <b>{message.role === "user" ? "YOU" : "JA AI"}</b><p>{message.content}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="ja-composer-frame">
+          <label className="ja-task-picker">
+            <span>WORKSPACE</span>
+            <select aria-label="Choose AI task domain" value={taskType} onChange={event => setTaskType(event.target.value as TaskType)}>
+              {taskOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
           <div className="ja-composer">
             <button className="ja-add" aria-label="Add attachment"><Plus size={27}/></button>
             <span className="ja-input-divider"/>
