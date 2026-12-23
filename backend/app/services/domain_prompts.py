@@ -1,6 +1,7 @@
 from app.schemas.chat import TaskType
 
 
+
 BASE_INSTRUCTIONS = (
     "You are ጃJa AI, a capable multilingual assistant. Respond in the user's language "
     "unless they request another language. Be clear, structured, and honest about uncertainty. "
