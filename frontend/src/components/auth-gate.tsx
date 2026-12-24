@@ -136,7 +136,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
             <span className="ja-google-g">G</span>
             {busy ? "Connecting…" : "Continue with Google"}
           </button>
-          <button className="ja-github-button" onClick={continueWithGitHub} disabled={busy}>\n            <span className="ja-github-mark" aria-hidden="true">GH</span>\n            {busy ? "Connecting…" : "Continue with GitHub"}\n          </button>\n          {error && <p className="ja-auth-error" role="alert">{error}</p>}
+          <button className="ja-github-button" onClick={continueWithGitHub} disabled={busy}>
+            <span className="ja-github-mark" aria-hidden="true">GH</span>
+            {busy ? "Connecting…" : "Continue with GitHub"}
+          </button>
+          {error && <p className="ja-auth-error" role="alert">{error}</p>}
           <p className="ja-auth-foot">Your selected provider is used for authentication. Different provider accounts are not automatically merged; linking requires a separate explicit action.</p>
         </section>
       </main>
