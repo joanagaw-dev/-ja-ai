@@ -153,7 +153,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         <span className={`ja-api-status ${backendState}`}>
           {backendState === "verified" ? "API identity verified" : backendState === "checking" ? "Verifying API…" : "API not verified"}
         </span>
-        <span>{user?.displayName || user?.email || "Google account"}</span>
+        <span>{user?.providerData.some((provider) => provider.providerId === "github.com")
+          ? "GitHub account"
+          : user?.providerData.some((provider) => provider.providerId === "google.com")
+            ? "Google account"
+            : user?.displayName || user?.email || "Signed in"}</span>
         <button onClick={logout}>Sign out</button>
       </div>
       {backendState === "unavailable" && (
