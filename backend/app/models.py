@@ -16,6 +16,8 @@ class Conversation(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     owner_uid: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    # Nullable only to preserve ownership of conversations created before multi-project auth.
+    owner_project_id: Mapped[str | None] = mapped_column(String(128), index=True, nullable=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False, default="New conversation")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
