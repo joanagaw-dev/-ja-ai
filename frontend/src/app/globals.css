@@ -113,3 +113,20 @@ button{color:inherit;cursor:pointer}
 .ja-tool:hover{transform:translateY(-3px) translateZ(8px);color:#5fc4ff;text-shadow:0 0 12px #168bff}
 @media(max-width:650px){.ja-artwork:before{bottom:-7%;height:30%;background-size:30px 30px}.ja-globe-motion{transform:scale(.92);transform-style:preserve-3d}.ja-composer-frame{transform:none}.ja-composer-frame:focus-within{transform:translateY(-2px)}.ja-nav-item:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.ja-artwork:before,.ja-globe-motion:before,.ja-globe-motion:after{animation:none}}
+
+/* Google sign-in gate */
+.ja-auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#12304b 0%,#070b12 42%,#030407 78%);color:#f7f8fa}
+.ja-auth-card{width:min(100%,440px);padding:38px 32px;border:1px solid #34506a;border-radius:22px;background:linear-gradient(145deg,#111b29ed,#080c13f5);box-shadow:0 24px 90px #000b,0 0 28px #168bff22;text-align:center}
+.ja-auth-mark{width:66px;height:66px;margin:0 auto 20px;display:grid;place-items:center;border:2px solid #e5b93f;border-radius:18px;background:linear-gradient(145deg,#3a414a,#080a0d);color:#ffdb62;font:900 27px Georgia,serif;box-shadow:0 0 18px #d6a82f55}
+.ja-auth-eyebrow{font-size:9px;letter-spacing:2px;color:#d8b94e;font-weight:700}
+.ja-auth-card h1{margin:13px 0 9px;font:800 29px Manrope,Arial,sans-serif;letter-spacing:-1px}
+.ja-auth-copy{margin:0 auto 25px;max-width:300px;color:#aab5c4;font-size:13px;line-height:1.7}
+.ja-google-button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #c9d1db;border-radius:10px;background:#f7f8fa;color:#20252c;font-weight:700;font-size:14px}
+.ja-google-button:disabled{opacity:.65;cursor:wait}
+.ja-google-g{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#4285f4;font:800 17px Arial}
+.ja-auth-error{margin:17px 0 0;padding:10px 12px;border:1px solid #8e3b46;border-radius:8px;background:#35151c;color:#ffb8c0;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.ja-auth-foot{margin:22px 0 0;color:#778598;font-size:10px;line-height:1.6}
+.ja-session-chip{position:fixed;z-index:20;right:18px;top:80px;max-width:min(360px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:7px 9px 7px 13px;border:1px solid #34475b;border-radius:24px;background:#080e17ef;color:#dce5ee;font-size:10px;box-shadow:0 6px 22px #0009}
+.ja-session-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ja-session-chip button{flex:0 0 auto;border:1px solid #596b7d;border-radius:16px;padding:6px 9px;background:#182433;color:#fff;font-size:10px}
+@media(max-width:650px){.ja-auth-card{padding:30px 22px}.ja-session-chip{top:59px;right:8px;font-size:9px}.ja-session-chip button{font-size:9px}}
