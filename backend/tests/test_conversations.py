@@ -11,6 +11,7 @@ from app.database import get_db
 from app.main import app
 from app.models import Base
 
+PRIMARY_PROJECT = "test-primary-project"
 engine = create_engine(
     "sqlite://",
     connect_args={"check_same_thread": False},
@@ -20,7 +21,8 @@ TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=Fals
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    monkeypatch.setenv("FIREBASE_PRIMARY_PROJECT_ID", PRIMARY_PROJECT)
     Base.metadata.create_all(bind=engine)
 
     def override_get_db():
@@ -31,7 +33,11 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    app.dependency_overrides[get_current_user] = lambda: {"uid": "user-a"}
+    app.dependency_overrides[get_current_user] = lambda: {
+        "uid": "user-a",
+        "firebase_project_id": PRIMARY_PROJECT,
+        "identity_key": f"{PRIMARY_PROJECT}:user-a",
+    }
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -71,7 +77,24 @@ def test_cannot_access_another_users_conversation(client):
     conversation = client.post("/api/v1/conversations", json={}).json()
     conversation_id = conversation["id"]
 
-    app.dependency_overrides[get_current_user] = lambda: {"uid": "user-b"}
+    app.dependency_overrides[get_current_user] = lambda: {
+        "uid": "user-b",
+        "firebase_project_id": PRIMARY_PROJECT,
+        "identity_key": f"{PRIMARY_PROJECT}:user-b",
+    }
+    response = client.get(f"/api/v1/conversations/{conversation_id}/messages")
+    assert response.status_code == 404
+
+
+def test_same_uid_in_second_project_cannot_access_primary_project_data(client):
+    conversation = client.post("/api/v1/conversations", json={}).json()
+    conversation_id = conversation["id"]
+
+    app.dependency_overrides[get_current_user] = lambda: {
+        "uid": "user-a",
+        "firebase_project_id": "test-secondary-project",
+        "identity_key": "test-secondary-project:user-a",
+    }
     response = client.get(f"/api/v1/conversations/{conversation_id}/messages")
     assert response.status_code == 404
 
