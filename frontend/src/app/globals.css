@@ -138,3 +138,10 @@ button{color:inherit;cursor:pointer}
 .ja-api-warning{position:fixed;z-index:19;top:132px;right:18px;width:min(420px,calc(100vw - 36px));padding:10px 13px;border:1px solid #843b45;border-radius:10px;background:#291116ed;color:#ffc2c8;font-size:10px;line-height:1.6;box-shadow:0 8px 24px #0009}
 .ja-api-warning span{display:block;margin-top:4px;color:#dba5ab;overflow-wrap:anywhere}
 @media(max-width:650px){.ja-session-chip{max-width:calc(100vw - 16px);gap:7px;padding:6px}.ja-api-status{font-size:8px;padding:4px 6px}.ja-session-chip>span:nth-child(2){max-width:80px}.ja-api-warning{top:108px;right:8px;width:calc(100vw - 16px)}}
+
+
+/* GitHub sign-in option */
+.ja-github-button{width:100%;min-height:52px;margin-top:11px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #596575;border-radius:10px;background:linear-gradient(145deg,#252b34,#11151c);color:#f5f7fa;font-weight:700;font-size:14px}
+.ja-github-button:disabled{opacity:.65;cursor:wait}
+.ja-github-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#f5f7fa;color:#171b22;font:800 10px Arial,sans-serif;letter-spacing:-.5px}
+.ja-github-button:hover:not(:disabled){border-color:#9ba9b8;background:#303844}
