@@ -35,8 +35,13 @@ Open http://localhost:3000.
 - The secondary Firebase project is configured as a client foundation only;
   it is not yet offered as a separate sign-in choice.
 - No account linking or automatic account merging is implemented.
-- Firebase sign-in does not yet prove that the backend identity endpoint or
-  protected API routes work.
+- After Google sign-in, the browser calls the backend `GET /api/v1/auth/me`
+  with the Firebase ID token. It checks the returned UID against the signed-in
+  Firebase user and checks the project ID against the configured primary
+  project. The dashboard shows whether this backend identity check succeeded.
+- If the API URL is missing, the backend is unreachable, or identity values do
+  not match, the UI reports that API identity is not verified. This UI status
+  is not a substitute for backend authorization on every protected route.
 
 Before testing live sign-in, configure the primary Firebase Web App values in
 `frontend/.env.local` using `.env.example`, enable **Google** under
@@ -50,8 +55,9 @@ The browser client supports separately named Firebase projects through
 secondary project is `planning-with-ai-95d66`.
 
 The API helper in `src/lib/api.ts` attaches a Firebase ID token to requests and
-exposes `getCurrentJaJaIdentity()` for a backend identity check. It is not yet
-wired into the dashboard gate.
+`getCurrentJaJaIdentity()` is called by the dashboard gate after sign-in. Set
+`NEXT_PUBLIC_JAJA_API_BASE_URL` to the deployed or local FastAPI base URL in
+`.env.local`.
 
 Only public Firebase Web App configuration belongs in `NEXT_PUBLIC_*`
 variables. Firebase Admin credentials, database credentials, and AI provider
