@@ -22,6 +22,7 @@ TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=Fals
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.setenv("FIREBASE_PROJECT_IDS", f"{PRIMARY_PROJECT},test-secondary-project")
     monkeypatch.setenv("FIREBASE_PRIMARY_PROJECT_ID", PRIMARY_PROJECT)
     Base.metadata.create_all(bind=engine)
 
