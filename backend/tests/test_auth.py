@@ -1,8 +1,8 @@
 """Tests for Firebase-backed API authentication."""
 
+import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-import pytest
 from google.auth import exceptions as google_auth_exceptions
 
 from app import auth
