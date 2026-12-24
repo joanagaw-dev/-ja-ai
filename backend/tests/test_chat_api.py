@@ -23,6 +23,7 @@ class FakeAdapter:
 @pytest.fixture
 def client(monkeypatch):
     previous_overrides = app.dependency_overrides.copy()
+    monkeypatch.setenv("FIREBASE_PROJECT_IDS", f"{PRIMARY_PROJECT},chat-secondary-project")
     monkeypatch.setenv("FIREBASE_PRIMARY_PROJECT_ID", PRIMARY_PROJECT)
     app.dependency_overrides[get_current_user] = lambda: {
         "uid": "chat-test-user",
