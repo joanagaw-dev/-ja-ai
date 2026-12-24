@@ -3,7 +3,7 @@
 import type { User } from "firebase/auth";
 import { getIdToken } from "firebase/auth";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_JAJA_API_BASE_URL?.replace(/\\/$/, "");
+const API_BASE_URL = process.env.NEXT_PUBLIC_JAJA_API_BASE_URL?.replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
