@@ -1,7 +1,9 @@
-""""FastAPI application entry point for JAJa AI."""
+"""FastAPI application entry point for JAJa AI."""
+
+import os
 
 from fastapi import Depends, FastAPI, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
@@ -21,6 +23,19 @@ app = FastAPI(
 )
 
 
+def _conversation_owner_filter(claims: dict):
+    """Scope records by UID and Firebase project, retaining primary-project legacy rows."""
+    project_id = claims["firebase_project_id"]
+    primary_project_id = os.getenv("FIREBASE_PRIMARY_PROJECT_ID")
+    project_scope = Conversation.owner_project_id == project_id
+    if primary_project_id and project_id == primary_project_id:
+        project_scope = or_(project_scope, Conversation.owner_project_id.is_(None))
+    return and_(
+        Conversation.owner_uid == claims["uid"],
+        project_scope,
+    )
+
+
 @app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
     return {"status": "ok", "service": "jaja-ai-api"}
@@ -28,7 +43,11 @@ async def health_check() -> dict[str, str]:
 
 @app.get("/api/v1/auth/me", tags=["authentication"])
 async def current_user(claims: dict = Depends(get_current_user)) -> dict[str, str]:
-    return {"uid": claims["uid"]}
+    return {
+        "uid": claims["uid"],
+        "firebase_project_id": claims["firebase_project_id"],
+        "identity_key": claims["identity_key"],
+    }
 
 
 @app.post(
@@ -42,7 +61,11 @@ def create_conversation(
     claims: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    conversation = Conversation(owner_uid=claims["uid"], title=payload.title.strip())
+    conversation = Conversation(
+        owner_uid=claims["uid"],
+        owner_project_id=claims["firebase_project_id"],
+        title=payload.title.strip(),
+    )
     if not conversation.title:
         raise HTTPException(status_code=422, detail="Conversation title cannot be empty.")
     db.add(conversation)
@@ -62,7 +85,7 @@ def list_conversations(
 ):
     statement = (
         select(Conversation)
-        .where(Conversation.owner_uid == claims["uid"])
+        .where(_conversation_owner_filter(claims))
         .order_by(Conversation.created_at.desc())
         .limit(100)
     )
@@ -84,7 +107,7 @@ def create_message(
     conversation = db.scalar(
         select(Conversation).where(
             Conversation.id == conversation_id,
-            Conversation.owner_uid == claims["uid"],
+            _conversation_owner_filter(claims),
         )
     )
     if conversation is None:
@@ -115,7 +138,7 @@ def list_messages(
     conversation = db.scalar(
         select(Conversation).where(
             Conversation.id == conversation_id,
-            Conversation.owner_uid == claims["uid"],
+            _conversation_owner_filter(claims),
         )
     )
     if conversation is None:
@@ -149,7 +172,7 @@ async def chat(
         conversation = db.scalar(
             select(Conversation).where(
                 Conversation.id == payload.conversation_id,
-                Conversation.owner_uid == claims["uid"],
+                _conversation_owner_filter(claims),
             )
         )
         if conversation is None:
