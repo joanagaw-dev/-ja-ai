@@ -9,23 +9,63 @@ import {
   type User,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
+import { getCurrentJaJaIdentity } from "@/lib/api";
 
 type AuthState = "checking" | "signed-out" | "signed-in";
+type BackendIdentity = {
+  uid: string;
+  firebase_project_id: string;
+  identity_key: string;
+};
+type BackendState = "checking" | "verified" | "unavailable";
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>("checking");
   const [user, setUser] = useState<User | null>(null);
+  const [backendState, setBackendState] = useState<BackendState>("checking");
+  const [identity, setIdentity] = useState<BackendIdentity | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     let unsubscribe: (() => void) | undefined;
     try {
       const auth = getFirebaseAuth("primary");
-      unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+        if (!active) return;
         setUser(nextUser);
-        setState(nextUser ? "signed-in" : "signed-out");
+        setIdentity(null);
+        setError("");
+        if (!nextUser) {
+          setState("signed-out");
+          setBackendState("checking");
+          return;
+        }
+
+        setState("signed-in");
+        setBackendState("checking");
+        try {
+          const verified = await getCurrentJaJaIdentity(nextUser);
+          const expectedProject = process.env.NEXT_PUBLIC_FIREBASE_PRIMARY_PROJECT_ID;
+          if (verified.uid !== nextUser.uid) {
+            throw new Error("Backend identity UID does not match the signed-in Firebase user.");
+          }
+          if (expectedProject && verified.firebase_project_id !== expectedProject) {
+            throw new Error("Backend verified a different Firebase project than the selected primary project.");
+          }
+          if (!active) return;
+          setIdentity(verified);
+          setBackendState("verified");
+        } catch (verificationError) {
+          if (!active) return;
+          setBackendState("unavailable");
+          setError(verificationError instanceof Error
+            ? verificationError.message
+            : "Backend identity verification failed.");
+        }
       }, (authError) => {
+        if (!active) return;
         setError(authError.message);
         setState("signed-out");
       });
@@ -33,7 +73,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       setError(authError instanceof Error ? authError.message : "Firebase configuration is incomplete.");
       setState("signed-out");
     }
-    return () => unsubscribe?.();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   async function continueWithGoogle() {
@@ -54,6 +97,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   async function logout() {
     try {
       await signOut(getFirebaseAuth("primary"));
+      setIdentity(null);
+      setBackendState("checking");
     } catch (authError) {
       setError(authError instanceof Error ? authError.message : "Sign-out failed.");
     }
@@ -84,10 +129,19 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="ja-session-chip" title={user?.email ?? "Signed in"}>
+      <div className="ja-session-chip" title={identity?.identity_key ?? user?.email ?? "Signed in"}>
+        <span className={`ja-api-status ${backendState}`}>
+          {backendState === "verified" ? "API identity verified" : backendState === "checking" ? "Verifying API…" : "API not verified"}
+        </span>
         <span>{user?.displayName || user?.email || "Google account"}</span>
         <button onClick={logout}>Sign out</button>
       </div>
+      {backendState === "unavailable" && (
+        <div className="ja-api-warning" role="status">
+          Backend identity could not be verified. Protected API features remain unavailable.
+          {error && <span>{error}</span>}
+        </div>
+      )}
       {children}
     </>
   );
