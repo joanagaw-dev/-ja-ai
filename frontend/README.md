@@ -1,8 +1,9 @@
 # Frontend
 
-Planned stack: Next.js 15, React 19, TypeScript, and CSS.
+Stack: Next.js 15, React 19, TypeScript, Firebase Web SDK, and CSS.
 
-The first responsive web dashboard foundation is now implemented in `src/app` on the `feature/premium-web-dashboard` branch.
+The responsive dashboard and Google sign-in gate are implemented on the
+`feature/premium-web-dashboard` branch.
 
 ## Run locally
 
@@ -16,38 +17,42 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Current dashboard foundation
+## Dashboard foundation
 
-- Responsive desktop, tablet, and mobile layout.
-- Personal / Business workspace selector (local UI state only).
-- Overview dashboard and navigation shell.
-- Creator workflow entry cards for script, advertisement, image concept, and audio brief.
-- Preview-only sections for AI Workspace, Creator Studio, Projects, Agent Center, model selection, and settings.
-- Privacy and hybrid-provider status messaging.
+- Responsive desktop, tablet, and mobile dashboard shell.
+- Preview-only workspace, AI Workspace, Creator Studio, Projects, Agent Center,
+  model selection, and settings sections.
+- Chat submission, model routing, agent execution, persistent workspaces, and
+  media generation are not yet connected to the backend.
 
-## Important implementation boundary
+## Google authentication
 
-This is a frontend foundation, not a connected AI product yet. Chat responses, model routing, agent execution, authentication, persistent workspaces, and media generation are not implemented. Provider status is intentionally described as inactive. Do not present preview UI as completed functionality.
+- `src/components/auth-gate.tsx` protects the dashboard behind Google sign-in.
+- Sign-in uses Firebase Authentication on the **primary** project
+  (`jaja-ai-premium-e169c`) with a Google popup.
+- The signed-in session is observed through Firebase Auth and can be ended with
+  Sign out.
+- The secondary Firebase project is configured as a client foundation only;
+  it is not yet offered as a separate sign-in choice.
+- No account linking or automatic account merging is implemented.
+- Firebase sign-in does not yet prove that the backend identity endpoint or
+  protected API routes work.
 
-Keep provider secrets and privileged operations out of browser code. Connect the frontend to the FastAPI backend only after the API contract, authentication, and security controls are implemented and tested.
+Before testing live sign-in, configure the primary Firebase Web App values in
+`frontend/.env.local` using `.env.example`, enable **Google** under
+Firebase Console → Authentication → Sign-in method, and add the deployed
+hostname to Authentication → Settings → Authorized domains.
 
-## Firebase client foundation
+## Firebase and security
 
-The browser client supports two separately named Firebase projects through
-`src/lib/firebase.ts`. Configure the public Web App values in
-`frontend/.env.local` using `.env.example` as a template. The primary project
-is `jaja-ai-premium-e169c`; the secondary project is
-`planning-with-ai-95d66`.
+The browser client supports separately named Firebase projects through
+`src/lib/firebase.ts`. The primary project is `jaja-ai-premium-e169c`; the
+secondary project is `planning-with-ai-95d66`.
 
-Use `getFirebaseAuth("primary")` or `getFirebaseAuth("secondary")` to obtain
-the corresponding Firebase Auth instance. The API helper in `src/lib/api.ts`
-attaches the signed-in user's Firebase ID token to requests and exposes
-`getCurrentJaJaIdentity()` for the backend identity check.
+The API helper in `src/lib/api.ts` attaches a Firebase ID token to requests and
+exposes `getCurrentJaJaIdentity()` for a backend identity check. It is not yet
+wired into the dashboard gate.
 
-This is client SDK scaffolding only. It does not implement sign-in screens,
-account linking, automatic account merging, or prove live Firebase/API
-connectivity. Both projects must have their Web App settings and authorized
-domains configured in Firebase Console before live login can be tested.
 Only public Firebase Web App configuration belongs in `NEXT_PUBLIC_*`
-variables. Firebase Admin credentials and AI provider keys must remain
-server-side.
+variables. Firebase Admin credentials, database credentials, and AI provider
+keys must remain server-side. Do not commit `.env.local`.
