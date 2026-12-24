@@ -22,15 +22,14 @@ export async function authenticatedFetch(
   }
 
   const token = await getIdToken(user);
-  const response = await fetch(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
-    ...init,
-    headers: {
-      Accept: "application/json",
-      ...init.headers,
-      Authorization: `Bearer ${token}`,
-    },
-    cache: "no-store",
-  });
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${token}`);
+
+  const response = await fetch(
+    `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`,
+    { ...init, headers, cache: "no-store" },
+  );
 
   if (!response.ok) {
     throw new ApiError(`JAJa API request failed with status ${response.status}.`, response.status);
