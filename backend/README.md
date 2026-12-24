@@ -26,8 +26,8 @@ On Windows PowerShell:
 
 Set server-side environment variables before starting the API:
 
-- `FIREBASE_PROJECT_IDS=jaja-ai-premium-e169c,planning-with-ai-95d66` (comma-separated allowlist of Firebase project IDs)
-- `FIREBASE_PRIMARY_PROJECT_ID=jaja-ai-premium-e169c` (the primary project; defaults to the first allowed project)
+- `FIREBASE_PROJECT_IDS=jaja-ai-premium,planning-with-ai-95d66` (comma-separated allowlist of Firebase project IDs)
+- `FIREBASE_PRIMARY_PROJECT_ID=jaja-ai-premium` (the primary project; defaults to the first allowed project)
 - `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`
 - `CORS_ALLOWED_ORIGINS=https://YOUR-VERCEL-HOST.vercel.app` (comma-separated exact browser origins; add localhost only for local development)
 - Firebase Admin Application Default Credentials / workload identity
@@ -83,7 +83,8 @@ uvicorn app.main:app --app-dir backend --reload
 - `GET /api/v1/conversations`
 - `POST /api/v1/conversations/{conversation_id}/messages`
 - `GET /api/v1/conversations/{conversation_id}/messages`
-- `GET /api/v1/ai/providers` (authenticated; lists ready providers only)\n- `POST /api/v1/chat` (authenticated; returns 503 until a live provider adapter and server configuration are complete)
+- `GET /api/v1/ai/providers` (authenticated; lists ready providers only)
+- `POST /api/v1/chat` (authenticated; returns 503 until a live provider adapter and server configuration are complete)
 - API docs: `/docs`
 
 Browser access is controlled by the exact-origin `CORS_ALLOWED_ORIGINS` allowlist; do not use `*` for the authenticated dashboard. Include the deployed Vercel origin and any local development origin explicitly. All protected routes require a verified Firebase bearer token. The backend verifies tokens only against the comma-separated `FIREBASE_PROJECT_IDS` allowlist, using one named Firebase Admin app per project and server-side Application Default Credentials / workload identity. `FIREBASE_PRIMARY_PROJECT_ID` must be included in that allowlist. Conversation ownership is scoped by both verified UID and Firebase project ID; same-UID users in different projects cannot access each other's records. Existing rows with no project ID remain accessible only to the configured primary project. Account linking is not implemented and email equality never merges accounts automatically.
