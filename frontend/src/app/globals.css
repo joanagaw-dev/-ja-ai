@@ -130,3 +130,11 @@ button{color:inherit;cursor:pointer}
 .ja-session-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ja-session-chip button{flex:0 0 auto;border:1px solid #596b7d;border-radius:16px;padding:6px 9px;background:#182433;color:#fff;font-size:10px}
 @media(max-width:650px){.ja-auth-card{padding:30px 22px}.ja-session-chip{top:59px;right:8px;font-size:9px}.ja-session-chip button{font-size:9px}}
+
+.ja-api-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #34475b;border-radius:12px;white-space:nowrap}
+.ja-api-status.verified{border-color:#236b4c;color:#8ee2b5}
+.ja-api-status.checking{border-color:#78622d;color:#f1d18a}
+.ja-api-status.unavailable{border-color:#843b45;color:#ffadb6}
+.ja-api-warning{position:fixed;z-index:19;top:132px;right:18px;width:min(420px,calc(100vw - 36px));padding:10px 13px;border:1px solid #843b45;border-radius:10px;background:#291116ed;color:#ffc2c8;font-size:10px;line-height:1.6;box-shadow:0 8px 24px #0009}
+.ja-api-warning span{display:block;margin-top:4px;color:#dba5ab;overflow-wrap:anywhere}
+@media(max-width:650px){.ja-session-chip{max-width:calc(100vw - 16px);gap:7px;padding:6px}.ja-api-status{font-size:8px;padding:4px 6px}.ja-session-chip>span:nth-child(2){max-width:80px}.ja-api-warning{top:108px;right:8px;width:calc(100vw - 16px)}}
