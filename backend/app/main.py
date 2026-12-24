@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
-from app.auth import get_current_user
+from app.auth import configured_firebase_projects, get_current_user
 from app.database import get_db, get_session_factory
 from app.models import ChatMessage, Conversation
 from app.provider_router import ProviderRoutingError, build_default_router
@@ -26,7 +26,7 @@ app = FastAPI(
 def _conversation_owner_filter(claims: dict):
     """Scope records by UID and Firebase project, retaining primary-project legacy rows."""
     project_id = claims["firebase_project_id"]
-    primary_project_id = os.getenv("FIREBASE_PRIMARY_PROJECT_ID")
+    _, primary_project_id = configured_firebase_projects()
     project_scope = Conversation.owner_project_id == project_id
     if primary_project_id and project_id == primary_project_id:
         project_scope = or_(project_scope, Conversation.owner_project_id.is_(None))
