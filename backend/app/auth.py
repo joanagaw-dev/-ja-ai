@@ -1,14 +1,19 @@
-"""Firebase ID-token authentication for the JAJa AI API."""
+"""Firebase ID-token authentication without service-account credentials.
+
+This verifier validates Firebase ID tokens with Google's rotating public
+certificates. It intentionally does not perform Admin-SDK revocation or
+disabled-user checks; see the authentication notes in the backend README.
+"""
 
 import os
+import time
 from typing import Any
 
-import firebase_admin
-from firebase_admin import auth as firebase_auth
-from firebase_admin import exceptions as firebase_exceptions
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from google.auth.exceptions import GoogleAuthError
+from google.auth import exceptions as google_auth_exceptions
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token as google_id_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -34,58 +39,47 @@ def configured_firebase_projects() -> tuple[list[str], str]:
     return project_ids, primary_project_id
 
 
-def _firebase_app(project_id: str):
-    """Get or initialize an isolated Firebase Admin app for one project."""
-    try:
-        return firebase_admin.get_app(project_id)
-    except ValueError:
-        try:
-            return firebase_admin.initialize_app(
-                options={"projectId": project_id},
-                name=project_id,
-            )
-        except (firebase_exceptions.FirebaseError, GoogleAuthError, ValueError):
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Authentication credentials are unavailable.",
-            ) from None
+def _verify_for_project(token: str, project_id: str) -> dict[str, Any]:
+    """Verify signature, expiry, issuer, audience, and Firebase auth_time."""
+    claims = dict(google_id_token.verify_firebase_token(
+        token,
+        Request(),
+        audience=project_id,
+        clock_skew_in_seconds=0,
+    ))
+
+    # Firebase ID tokens include auth_time. Reject malformed or future values.
+    auth_time = claims.get("auth_time")
+    if isinstance(auth_time, bool) or not isinstance(auth_time, (int, float)):
+        raise ValueError("Invalid Firebase auth_time claim.")
+    if auth_time <= 0 or auth_time > time.time():
+        raise ValueError("Invalid Firebase auth_time claim.")
+
+    return claims
 
 
 def verify_firebase_token(token: str) -> dict[str, Any]:
     """Verify a token against each explicitly allowlisted Firebase project."""
     project_ids, _ = configured_firebase_projects()
-    invalid_token_errors = (
-        firebase_auth.InvalidIdTokenError,
-        firebase_auth.ExpiredIdTokenError,
-        firebase_auth.RevokedIdTokenError,
-        firebase_auth.UserDisabledError,
-        ValueError,
-    )
-
     for project_id in project_ids:
-        app = _firebase_app(project_id)
-        if app.project_id != project_id:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Authentication project configuration mismatch.",
-            )
         try:
-            claims = firebase_auth.verify_id_token(
-                token,
-                app=app,
-                check_revoked=True,
-            )
-        except invalid_token_errors:
+            claims = _verify_for_project(token, project_id)
+        except (google_auth_exceptions.InvalidValue, ValueError):
+            # Wrong audience/project, malformed claims, expired token, or bad signature.
             continue
-        except firebase_exceptions.FirebaseError:
+        except google_auth_exceptions.GoogleAuthError:
+            # Public certificate service/network failure is not an invalid user token.
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Authentication verification is temporarily unavailable.",
             ) from None
 
-        verified_claims = dict(claims)
-        verified_claims["firebase_project_id"] = project_id
-        return verified_claims
+        uid = claims.get("sub")
+        if not isinstance(uid, str) or not uid.strip():
+            continue
+        claims["uid"] = uid
+        claims["firebase_project_id"] = project_id
+        return claims
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
