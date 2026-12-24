@@ -11,6 +11,8 @@ from app.main import app
 from app.models import Base, ChatMessage, Conversation
 from app.provider_router import ProviderName, ProviderRouter
 
+PRIMARY_PROJECT = "chat-primary-project"
+
 
 class FakeAdapter:
     async def generate(self, *, api_key: str, message: str, model: str | None) -> str:
@@ -19,9 +21,14 @@ class FakeAdapter:
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     previous_overrides = app.dependency_overrides.copy()
-    app.dependency_overrides[get_current_user] = lambda: {"uid": "chat-test-user"}
+    monkeypatch.setenv("FIREBASE_PRIMARY_PROJECT_ID", PRIMARY_PROJECT)
+    app.dependency_overrides[get_current_user] = lambda: {
+        "uid": "chat-test-user",
+        "firebase_project_id": PRIMARY_PROJECT,
+        "identity_key": f"{PRIMARY_PROJECT}:chat-test-user",
+    }
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -30,6 +37,7 @@ def client():
 
 @pytest.fixture
 def database(monkeypatch):
+    monkeypatch.setenv("FIREBASE_PRIMARY_PROJECT_ID", PRIMARY_PROJECT)
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -78,7 +86,11 @@ def test_chat_persists_user_and_assistant_messages_for_owned_conversation(
     client, monkeypatch, database
 ):
     with database() as db:
-        conversation = Conversation(owner_uid="chat-test-user", title="Test chat")
+        conversation = Conversation(
+            owner_uid="chat-test-user",
+            owner_project_id=PRIMARY_PROJECT,
+            title="Test chat",
+        )
         db.add(conversation)
         db.commit()
         conversation_id = conversation.id
@@ -112,7 +124,11 @@ def test_chat_persists_user_and_assistant_messages_for_owned_conversation(
 
 def test_chat_cannot_use_another_users_conversation(client, monkeypatch, database):
     with database() as db:
-        conversation = Conversation(owner_uid="someone-else", title="Private")
+        conversation = Conversation(
+            owner_uid="someone-else",
+            owner_project_id=PRIMARY_PROJECT,
+            title="Private",
+        )
         db.add(conversation)
         db.commit()
         conversation_id = conversation.id
