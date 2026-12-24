@@ -3,6 +3,7 @@
 import os
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
@@ -21,6 +22,23 @@ app = FastAPI(
     version="0.3.0",
     description="Authenticated API and conversation/message persistence foundation for ጃJa AI.",
 )
+
+# Explicit browser-origin allowlist for the web dashboard. Keep this empty or
+# tightly scoped; do not use wildcard origins for an authenticated API.
+cors_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+        max_age=600,
+    )
 
 
 def _conversation_owner_filter(claims: dict):
