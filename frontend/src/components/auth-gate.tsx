@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  GithubAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
@@ -94,6 +95,21 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     }
   }
 
+  async function continueWithGitHub() {
+    setBusy(true);
+    setError("");
+    try {
+      const auth = getFirebaseAuth("primary");
+      const provider = new GithubAuthProvider();
+      provider.addScope("read:user");
+      provider.addScope("user:email");
+      await signInWithPopup(auth, provider);
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : "GitHub sign-in failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function logout() {
     try {
       await signOut(getFirebaseAuth("primary"));
@@ -115,13 +131,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <div className="ja-auth-mark">JA</div>
           <p className="ja-auth-eyebrow">PREMIUM INTELLIGENCE WORKSPACE</p>
           <h1>Welcome to ጃJa AI</h1>
-          <p className="ja-auth-copy">Sign in securely with your Google account to continue.</p>
+          <p className="ja-auth-copy">Choose a secure sign-in method to continue.</p>
           <button className="ja-google-button" onClick={continueWithGoogle} disabled={busy}>
             <span className="ja-google-g">G</span>
             {busy ? "Connecting…" : "Continue with Google"}
           </button>
-          {error && <p className="ja-auth-error" role="alert">{error}</p>}
-          <p className="ja-auth-foot">Your Google account is used for authentication only. No accounts are automatically merged.</p>
+          <button className="ja-github-button" onClick={continueWithGitHub} disabled={busy}>\n            <span className="ja-github-mark" aria-hidden="true">GH</span>\n            {busy ? "Connecting…" : "Continue with GitHub"}\n          </button>\n          {error && <p className="ja-auth-error" role="alert">{error}</p>}
+          <p className="ja-auth-foot">Your selected provider is used for authentication. Different provider accounts are not automatically merged; linking requires a separate explicit action.</p>
         </section>
       </main>
     );
