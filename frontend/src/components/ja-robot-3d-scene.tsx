@@ -27,12 +27,12 @@ function HumanoidBust({ state }: { state: AvatarState }) {
       head.current.rotation.y = Math.sin(t * 0.55) * (thinking ? 0.13 : 0.055);
       head.current.rotation.x = Math.sin(t * 0.72) * 0.025 + (thinking ? -0.045 : 0);
     }
-    const pulse = speaking ? 0.5 + Math.abs(Math.sin(t * 13)) * 0.95 : 0.14;
+    const pulse = speaking ? 0.12 + Math.abs(Math.sin(t * 13)) * 0.2 : 0.14;
     if (mouth.current) mouth.current.scale.y += (pulse - mouth.current.scale.y) * Math.min(1, delta * 15);
     const blink = Math.pow(Math.max(0, Math.cos(t * 0.72 + 0.7)), 42);
     const eyeScale = 1 - blink * 0.92;
-    if (leftEye.current) leftEye.current.scale.y = eyeScale;
-    if (rightEye.current) rightEye.current.scale.y = eyeScale;
+    if (leftEye.current) leftEye.current.scale.y = 0.14 * eyeScale;
+    if (rightEye.current) rightEye.current.scale.y = 0.14 * eyeScale;
   });
 
   return (
