@@ -140,7 +140,7 @@ function HumanoidBust({ state }: { state: AvatarState }) {
 export default function JaRobot3DScene({ state }: { state: AvatarState }) {
   return (
     <Canvas
-      camera={{ position: [0, 0.05, 4.25], fov: 36 }}
+      camera={{ position: [0, 0.05, 5.2], fov: 38 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       fallback={<div className="ja-avatar-fallback">3D view is unavailable in this browser.</div>}
