@@ -33,8 +33,8 @@ jobs:
     steps:
       - name: Verify deployed Gemini Live token endpoint
         env:
-          JA_API_URL: https://ja-robot-backend.onrender.com
-          JA_PREVIEW_ORIGIN: https://ja-ai-git-feature-ja-robot-conver-cb3bf2-joanagaw-devs-projects.vercel.app
+          JA_API_URL: https://jaja-ai-robot-preview-api-v3.onrender.com
+          JA_PREVIEW_ORIGIN: https://ja-ai-git-feature-ja-robot-premiu-3f2484-joanagaw-devs-projects.vercel.app
         run: |
           python - <<'PY'
           import json
