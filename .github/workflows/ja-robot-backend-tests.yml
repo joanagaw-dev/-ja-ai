@@ -98,5 +98,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build JA Robot frontend
         env:
-          NEXT_PUBLIC_JA_API_URL: https://ja-robot-backend.onrender.com
+          NEXT_PUBLIC_JA_API_URL: https://jaja-ai-robot-preview-api-v3.onrender.com
         run: npm run build
