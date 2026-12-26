@@ -112,9 +112,9 @@ export default function Home() {
   }
 
   function startRobot() {
-    setVoiceNotice("JA Robot is introducing itself. After the greeting, it will ask for your command and listen.");
-    setMessages(previous => previous.length ? previous : [{ role: "assistant", content: "ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?" }]);
-    speak("ሰላም! እኔ JA Robot ነኝ። እንኳን ወደ ጃJa AI በደህና መጣህ። ዛሬ በምን ልረዳህ? ምን ልታዘዝ?", listen);
+    // Start quietly: JA Robot introduces itself only when the user asks.
+    setVoiceNotice("JA Robot is ready and listening. Ask “Who are you?” if you want an introduction.");
+    listen();
   }
 
   function stopVoice() {

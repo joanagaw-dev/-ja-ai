@@ -9,7 +9,6 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type RobotState = "idle" | "connecting" | "listening" | "speaking" | "thinking" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_JA_API_URL;
-const GREETING = "ሰላም! እኔ JA Robot ነኝ። የጃJa AI ኩባንያ ሮቦት እና Digital Brand Ambassador ነኝ። JA ማለት John Anagaw ሲሆን AI ማለት Artificial Intelligence ማለት ነው። John Anagaw የጃJa AI መስራችና ባለቤት ነው። ምን ልታዘዝ?";
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = "";
@@ -252,9 +251,6 @@ export default function JaRobotLive() {
       if (stoppedRef.current) { session.close(); return; }
       sessionRef.current = session;
       await startMicrophone();
-      session.sendRealtimeInput({
-        text: "Greet the user now in Amharic using exactly this greeting, then invite them to speak: " + GREETING,
-      });
       setState("listening");
       setNotice("JA Robot is live and listening. Talk naturally; tap Stop to end the session.");
     } catch (error) {
