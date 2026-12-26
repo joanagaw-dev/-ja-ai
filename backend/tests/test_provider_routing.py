@@ -2,7 +2,7 @@ from app.core.config import Settings
 from app.services.providers import configured, select_provider
 
 
-def test_all_five_provider_statuses_are_reported() -> None:
+def test_all_six_provider_statuses_are_reported() -> None:
     settings = Settings(
         openai_api_key="openai-secret",
         anthropic_api_key="anthropic-secret",
@@ -16,6 +16,7 @@ def test_all_five_provider_statuses_are_reported() -> None:
         "google": True,
         "xai": True,
         "deepseek": True,
+        "openrouter": False,
     }
 
 
