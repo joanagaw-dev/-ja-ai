@@ -583,6 +583,9 @@ def create_live_token(origin: str | None = Header(default=None)) -> dict[str, st
     allowed_origins.add(
         "https://ja-ai-git-feature-ja-robot-premiu-3f2484-joanagaw-devs-projects.vercel.app"
     )
+    allowed_origins.add(
+        "https://ja-64lbk22b6-joanagaw-devs-projects.vercel.app"
+    )
     if not origin or origin.rstrip("/") not in allowed_origins:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
 
