@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleGenAI } from "@google/genai";
+import JaRobotAvatar from "./ja-robot-avatar";
 import { AudioLines, Bot, Download, FileText, Mic, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -304,7 +305,7 @@ export default function JaRobotLive() {
         <div><span>CONVERSATIONAL INTELLIGENCE</span><h1>JA Robot</h1><p>Your voice-first AI companion</p></div>
         <b className="ja-backend-label">GEMINI LIVE</b>
       </div>
-      <div className={"ja-robot-orb " + state}><AudioLines size={38}/></div>
+      <JaRobotAvatar state={state} />
       <div className="ja-voice-state">{state.toUpperCase()}</div>
       <p className="ja-voice-notice" aria-live="polite">{notice}</p>
       <div className="ja-voice-settings"><span><b>VOICE</b> Orus · Calm & Natural</span><span><b>LANGUAGE</b> Auto · AM / EN</span><span><b>SPEED</b> 1.0×</span></div>
