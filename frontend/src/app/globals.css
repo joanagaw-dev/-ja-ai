@@ -155,3 +155,49 @@ button{color:inherit;cursor:pointer}
   .ja-chat-message p{font-size:11pt!important;line-height:1.5!important;white-space:pre-wrap!important}
   .ja-chat-message b{font-size:9pt!important}
 }
+
+
+/* JA Robot friendly 3D-look avatar MVP — CSS geometry, synchronized to live state */
+.ja-avatar-stage{position:relative;width:190px;height:190px;margin:8px auto 4px;display:grid;place-items:center;isolation:isolate;perspective:700px;transform-style:preserve-3d}
+.ja-avatar-aura{position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle,#168bff35 0%,#168bff12 48%,transparent 72%);filter:blur(8px);animation:ja-avatar-aura 3.8s ease-in-out infinite}
+.ja-avatar-shadow{position:absolute;bottom:8px;width:112px;height:20px;border-radius:50%;background:#000a;filter:blur(9px);transform:rotateX(68deg)}
+.ja-avatar-antenna{position:absolute;z-index:1;top:3px;width:5px;height:24px;border-radius:5px;background:linear-gradient(90deg,#64798b,#f0f7ff,#71889d);box-shadow:0 0 8px #51baff88}
+.ja-avatar-antenna i{position:absolute;top:-7px;left:50%;width:13px;height:13px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#63d2ff 38%,#087cff 75%);box-shadow:0 0 12px #39baff}
+.ja-avatar-head{position:absolute;z-index:2;top:24px;width:142px;height:119px;border:2px solid #9db4c7;border-radius:43% 43% 39% 39% / 40% 40% 47% 47%;background:linear-gradient(135deg,#fff 0%,#cbd8e3 23%,#8296a8 45%,#e8f1f8 67%,#72889a 100%);box-shadow:inset 5px 5px 10px #fff,inset -8px -9px 14px #40566b88,0 9px 18px #0009,0 0 0 5px #152535,0 0 0 7px #5a7892;transform:rotateX(-5deg);animation:ja-avatar-float 4s ease-in-out infinite}
+.ja-avatar-forehead{position:absolute;top:8px;left:50%;width:42px;height:15px;transform:translateX(-50%);border:1px solid #8297a8;border-radius:8px;background:linear-gradient(#24384a,#0a1725);display:grid;place-items:center;box-shadow:0 0 8px #168bff66}
+.ja-avatar-forehead span{font:800 8px Manrope,Arial;letter-spacing:1px;color:#8edaff}
+.ja-avatar-forehead i{position:absolute;right:-15px;width:4px;height:4px;border-radius:50%;background:#50c8ff;box-shadow:0 0 7px #50c8ff}
+.ja-avatar-eyes{position:absolute;top:39px;left:0;right:0;display:flex;justify-content:center;gap:24px}
+.ja-avatar-eye{position:relative;width:27px;height:33px;border:2px solid #425e76;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 42%,#0b2945 0%,#061321 72%);box-shadow:inset 0 0 7px #000,0 0 8px #168bff66;overflow:hidden;animation:ja-avatar-blink 5.5s infinite}
+.ja-avatar-eye i{position:absolute;left:8px;top:7px;width:10px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#76e2ff 45%,#168bff);box-shadow:0 0 9px #43caff}
+.ja-avatar-cheek{position:absolute;top:81px;width:14px;height:7px;border-radius:50%;background:#ff8f9c66;filter:blur(3px)}
+.ja-avatar-cheek-left{left:14px}.ja-avatar-cheek-right{right:14px}
+.ja-avatar-mouth{position:absolute;left:50%;top:83px;width:24px;height:8px;transform:translateX(-50%);border:2px solid #526c80;border-top:0;border-radius:0 0 15px 15px;background:#102538;overflow:hidden;transition:all .12s ease}
+.ja-avatar-mouth i{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(#ff8b9c,#c63857);transform:translateY(100%)}
+.ja-avatar-chin{position:absolute;bottom:7px;left:50%;width:49px;height:9px;transform:translateX(-50%);border-bottom:2px solid #8197a9;border-radius:50%}
+.ja-avatar-chin i{position:absolute;left:50%;bottom:-5px;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:#50c8ff;box-shadow:0 0 6px #50c8ff}
+.ja-avatar-ear{position:absolute;z-index:1;top:65px;width:19px;height:39px;border:2px solid #7892a7;border-radius:8px;background:linear-gradient(90deg,#3c5369,#dbe8f2,#71879a);box-shadow:0 3px 8px #0008}
+.ja-avatar-ear:after{content:"";position:absolute;top:12px;left:5px;width:6px;height:12px;border-radius:5px;background:#17334b;box-shadow:0 0 6px #168bff}
+.ja-avatar-ear-left{left:13px}.ja-avatar-ear-right{right:13px}
+.ja-avatar-neck{position:absolute;z-index:1;bottom:16px;width:39px;height:28px;border:2px solid #8398a9;border-radius:8px;background:linear-gradient(90deg,#43596d,#e1ebf3,#657b8e)}
+.ja-avatar-shoulders{position:absolute;bottom:2px;width:116px;height:38px;border:2px solid #8299ab;border-radius:45px 45px 15px 15px;background:linear-gradient(110deg,#344b60,#e1ebf3 36%,#8ba0b1 68%,#263d52);box-shadow:inset 0 5px 8px #fff9,0 8px 15px #0009}
+.ja-avatar-shoulders span{position:absolute;top:8px;left:50%;width:23px;height:8px;transform:translateX(-50%);border-radius:8px;background:#142a40;box-shadow:0 0 8px #168bff}
+.ja-avatar-shoulders i,.ja-avatar-shoulders b{position:absolute;top:18px;width:6px;height:6px;border-radius:50%;background:#54d5ff;box-shadow:0 0 7px #54d5ff}
+.ja-avatar-shoulders i{left:30px}.ja-avatar-shoulders b{right:30px}
+.ja-avatar-state{position:absolute;bottom:-10px;font:800 8px Manrope,Arial;letter-spacing:2px;color:#91d9ff;text-shadow:0 0 9px #168bff}
+.ja-avatar-listening .ja-avatar-aura{background:radial-gradient(circle,#ff4d6240,transparent 70%)}
+.ja-avatar-listening .ja-avatar-eye{box-shadow:inset 0 0 7px #000,0 0 12px #ff536a}
+.ja-avatar-speaking .ja-avatar-mouth{width:22px;height:17px;top:78px;border:2px solid #405b72;border-radius:50%;animation:ja-avatar-talk .24s ease-in-out infinite alternate}
+.ja-avatar-speaking .ja-avatar-mouth i{transform:translateY(0)}
+.ja-avatar-speaking .ja-avatar-aura{background:radial-gradient(circle,#e8b93d40,transparent 70%)}
+.ja-avatar-thinking .ja-avatar-antenna i{animation:ja-avatar-think .7s ease-in-out infinite alternate}
+.ja-avatar-thinking .ja-avatar-eye i{animation:ja-avatar-look 1.2s ease-in-out infinite alternate}
+.ja-avatar-error .ja-avatar-forehead i{background:#ff536a;box-shadow:0 0 8px #ff536a}
+@keyframes ja-avatar-float{0%,100%{transform:translateY(0) rotateX(-5deg)}50%{transform:translateY(-4px) rotateX(-2deg)}}
+@keyframes ja-avatar-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes ja-avatar-talk{from{transform:translateX(-50%) scaleY(.65)}to{transform:translateX(-50%) scaleY(1.15)}}
+@keyframes ja-avatar-aura{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes ja-avatar-think{to{filter:hue-rotate(70deg);transform:scale(1.25)}}
+@keyframes ja-avatar-look{to{transform:translate(4px,-2px)}}
+@media(max-width:650px){.ja-avatar-stage{width:150px;height:155px;transform:scale(.84);transform-origin:top center;margin:8px auto -17px}.ja-avatar-head{transform:scale(.92) rotateX(-5deg)}}
+@media(prefers-reduced-motion:reduce){.ja-avatar-stage *{animation:none!important;transition:none!important}}
